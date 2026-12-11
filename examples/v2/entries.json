@@ -1,82 +1,26 @@
 {
   "entry": [
     {
-      "id": "fae017a9-8b8b-44a1-a3c1-d0fb4919f86a",
+      "id": "00000000-0000-4000-8000-000000000601",
       "number": 1,
       "rider": {
-        "id": "487440af-cfa9-478a-903b-4e893ee18d3a",
-        "full_name": "Johann Zarco",
+        "id": "00000000-0000-4000-8000-000000001001",
+        "full_name": "Alex Example",
         "country": {
-          "iso": "FR",
-          "name": "France",
+          "iso": "ES",
+          "name": "Spain",
           "region_iso": ""
         },
-        "legacy_id": 7236,
-        "riders_id": "4a439bde-305a-4995-b3e7-783fa99f784a",
-        "number": 5,
-        "rider_api_uuid": "4a439bde-305a-4995-b3e7-783fa99f784a"
+        "legacy_id": 9001,
+        "riders_id": "00000000-0000-4000-8000-000000002001",
+        "number": 99,
+        "rider_api_uuid": "00000000-0000-4000-8000-000000002001"
       },
-      "team_name": "Castrol Honda LCR",
+      "team_name": "Example Factory Team",
       "constructor": {
-        "id": "3a036648-7b14-4257-8c62-245e47e4d42b",
-        "name": "Honda",
-        "legacy_id": 1
-      },
-      "wildcard": false,
-      "replacement": null,
-      "replaced": false,
-      "rookieOfTheYear": false,
-      "independentTeamRider": false
-    },
-    {
-      "id": "7072b5cf-7480-42cc-ae1d-0ad9d4ec53fd",
-      "number": 2,
-      "rider": {
-        "id": "24c03c0c-b2d9-4959-99e0-017214043604",
-        "full_name": "Toprak Razgatlioglu",
-        "country": {
-          "iso": "TR",
-          "name": "Türkiye",
-          "region_iso": ""
-        },
-        "legacy_id": 8298,
-        "riders_id": "c883a3b8-17ce-419d-b71b-32c252f6fc7e",
-        "number": 7,
-        "rider_api_uuid": "c883a3b8-17ce-419d-b71b-32c252f6fc7e"
-      },
-      "team_name": "Prima Pramac Yamaha MotoGP",
-      "constructor": {
-        "id": "babb4c4c-3608-4811-93ad-3b88cc407547",
-        "name": "Yamaha",
-        "legacy_id": 3
-      },
-      "wildcard": false,
-      "replacement": null,
-      "replaced": true,
-      "rookieOfTheYear": true,
-      "independentTeamRider": false
-    },
-    {
-      "id": "4f5172ef-ee25-4b07-9224-467e193c6199",
-      "number": 3,
-      "rider": {
-        "id": "7b0687b0-90bd-4ad6-b157-8c66fb8a93cf",
-        "full_name": "Luca Marini",
-        "country": {
-          "iso": "IT",
-          "name": "Italy",
-          "region_iso": ""
-        },
-        "legacy_id": 8431,
-        "riders_id": "5dfc20db-c3c4-4ecd-9c7c-f6cfd042031a",
-        "number": 10,
-        "rider_api_uuid": "5dfc20db-c3c4-4ecd-9c7c-f6cfd042031a"
-      },
-      "team_name": "Honda HRC Castrol",
-      "constructor": {
-        "id": "3a036648-7b14-4257-8c62-245e47e4d42b",
-        "name": "Honda",
-        "legacy_id": 1
+        "id": "00000000-0000-4000-8000-000000003001",
+        "name": "Example Constructor",
+        "legacy_id": 110
       },
       "wildcard": false,
       "replacement": null,
@@ -84,6 +28,5 @@
       "rookieOfTheYear": false,
       "independentTeamRider": false
     }
-  ],
-  "file": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/Entry.pdf"
+  ]
 }

@@ -1,136 +1,35 @@
 {
   "classification": [
     {
-      "id": "e15caf55-002a-478c-8f00-638b1faa9861",
+      "id": "00000000-0000-4000-8000-000000000501",
       "position": 1,
       "rider": {
-        "id": "f55b433d-38b8-4d1d-bb3a-a709c82a0260",
-        "full_name": "Marc Marquez",
+        "id": "00000000-0000-4000-8000-000000001001",
+        "full_name": "Alex Example",
         "country": {
           "iso": "ES",
           "name": "Spain",
           "region_iso": ""
         },
-        "legacy_id": 7444,
-        "riders_id": "23e50438-a657-4fb0-a190-3262b5472f29",
-        "number": 93,
-        "riders_api_uuid": "23e50438-a657-4fb0-a190-3262b5472f29"
+        "legacy_id": 9001,
+        "riders_id": "00000000-0000-4000-8000-000000002001",
+        "number": 99,
+        "riders_api_uuid": "00000000-0000-4000-8000-000000002001"
       },
       "constructor": {
-        "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
-        "name": "Ducati",
+        "id": "00000000-0000-4000-8000-000000003001",
+        "name": "Example Constructor",
         "legacy_id": 110
       },
-      "team_name": "Ducati Lenovo Team",
+      "team_name": "Example Factory Team",
       "countryShortName": "SPA",
-      "points": 382,
+      "points": 350,
       "event": {
-        "id": "723031d1-27bd-4467-b59c-4cb8f7e081ab",
-        "name": "GRAND PRIX OF VALENCIA",
-        "sponsored_name": "MOTUL GRAND PRIX OF VALENCIA",
-        "short_name": "VAL",
+        "id": "00000000-0000-4000-8000-000000004001",
+        "name": "EXAMPLE GRAND PRIX",
+        "short_name": "EXP",
         "test": false,
         "season": "2026",
-        "circuit": {
-          "id": "664c40ff-8deb-4613-91cd-62c945f95e1e",
-          "name": "Circuit Ricardo Tormo",
-          "legacy_id": 77,
-          "place": "Cheste",
-          "nation": "SPA",
-          "events_id": null
-        },
-        "country": {
-          "iso": "ES",
-          "name": "Spain",
-          "region_iso": "VC"
-        }
-      }
-    },
-    {
-      "id": "c6d909a7-f9f1-4b87-a4f4-564b865dd19f",
-      "position": 2,
-      "rider": {
-        "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
-        "full_name": "Marco Bezzecchi",
-        "country": {
-          "iso": "IT",
-          "name": "Italy",
-          "region_iso": ""
-        },
-        "legacy_id": 8688,
-        "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
-        "number": 72,
-        "riders_api_uuid": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
-      },
-      "constructor": {
-        "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
-        "name": "Aprilia",
-        "legacy_id": 7
-      },
-      "team_name": "Aprilia Racing",
-      "countryShortName": "ITA",
-      "points": 370,
-      "event": {
-        "id": "723031d1-27bd-4467-b59c-4cb8f7e081ab",
-        "name": "GRAND PRIX OF VALENCIA",
-        "sponsored_name": "MOTUL GRAND PRIX OF VALENCIA",
-        "short_name": "VAL",
-        "test": false,
-        "season": "2026",
-        "circuit": {
-          "id": "664c40ff-8deb-4613-91cd-62c945f95e1e",
-          "name": "Circuit Ricardo Tormo",
-          "legacy_id": 77,
-          "place": "Cheste",
-          "nation": "SPA",
-          "events_id": null
-        },
-        "country": {
-          "iso": "ES",
-          "name": "Spain",
-          "region_iso": "VC"
-        }
-      }
-    },
-    {
-      "id": "295199f5-a93a-4f5d-8684-d5299e0091c2",
-      "position": 3,
-      "rider": {
-        "id": "6c33de41-f014-4f17-8dc9-e6f36e61026a",
-        "full_name": "Fabio Di Giannantonio",
-        "country": {
-          "iso": "IT",
-          "name": "Italy",
-          "region_iso": ""
-        },
-        "legacy_id": 8539,
-        "riders_id": "525b1551-f10b-4cfd-9b43-59af6fca654b",
-        "number": 49,
-        "riders_api_uuid": "525b1551-f10b-4cfd-9b43-59af6fca654b"
-      },
-      "constructor": {
-        "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
-        "name": "Ducati",
-        "legacy_id": 110
-      },
-      "team_name": "Pertamina Enduro VR46 Racing Team",
-      "countryShortName": "ITA",
-      "points": 299,
-      "event": {
-        "id": "723031d1-27bd-4467-b59c-4cb8f7e081ab",
-        "name": "GRAND PRIX OF VALENCIA",
-        "sponsored_name": "MOTUL GRAND PRIX OF VALENCIA",
-        "short_name": "VAL",
-        "test": false,
-        "season": "2026",
-        "circuit": {
-          "id": "664c40ff-8deb-4613-91cd-62c945f95e1e",
-          "name": "Circuit Ricardo Tormo",
-          "legacy_id": 77,
-          "place": "Cheste",
-          "nation": "SPA",
-          "events_id": null
-        },
         "country": {
           "iso": "ES",
           "name": "Spain",
@@ -138,6 +37,5 @@
         }
       }
     }
-  ],
-  "file": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/BMW_Award.pdf"
+  ]
 }

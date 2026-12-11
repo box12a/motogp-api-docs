@@ -9,12 +9,15 @@
 
 ---
 
-## Disclaimer & API Politeness
+## Legal Notice, Disclaimer & API Politeness
 
-This repository is an **independent, unofficial** documentation project and is **not affiliated with, endorsed by, or connected to Dorna Sports, S.L., MotoGP™, or Pulselive**.
+This repository is an **independent, unofficial, non-commercial** technical interoperability reference and is **not affiliated with, endorsed by, sponsored by, or connected to Dorna Sports, S.L., MotoGP™, or Pulselive**.
 
-- All documented endpoints are **public, read-only `GET` JSON routes** requiring no authentication.
-- **Be polite**: cache historical seasons/results locally, respect `Cache-Control` headers (`max-age=30` on Results/Broadcast, `max-age=5` on Live Timing), use a descriptive `User-Agent`, and never hammer or fuzz endpoints.
+- **Trademarks**: `MotoGP™` and all related championship, team, and event names are trademarks of their respective owners and are used here strictly for descriptive/interoperability identification. No official logos, images, or proprietary frontend JavaScript code are redistributed in this repository.
+- **Public Read-Only Interfaces**: All documented routes are publicly accessible, unauthenticated `GET` JSON interfaces. No authentication, paywall, DRM, or access control is bypassed.
+- **Schema-Faithful Synthetic Examples**: All JSON files under [`examples/`](examples/) are anonymized, synthetic schema illustrations (not redistributed race databases or copyrighted media/biographies).
+- **API Politeness**: Cache historical seasons/results locally, respect `Cache-Control` headers (`max-age=30` on Results/Broadcast, `max-age=5` on Live Timing), use a descriptive `User-Agent`, and never hammer, scrape aggressively, or fuzz endpoints.
+- **Takedown / Removal**: If you represent Dorna Sports, S.L. or Pulselive and have concerns about any material in this repository, please open an issue or contact the maintainer for prompt review and removal.
 
 ---
 
@@ -54,7 +57,7 @@ Pulselive is actively migrating core Results endpoints from `/motogp/v1/results/
 | [`docs/quirks-and-gotchas.md`](docs/quirks-and-gotchas.md) | Verified upstream quirks (distinct category UUIDs, `rider_api_uuid` vs `riders_api_uuid`, `lenght` typo, `+00:00` local time trap, `410`/`404`/`400` error shapes) |
 | [`openapi/motogp-v2.yaml`](openapi/motogp-v2.yaml) | Machine-readable **OpenAPI 3.1.0** specification for `/motogp/v2` |
 | [`openapi/motogp-v1.yaml`](openapi/motogp-v1.yaml) | Machine-readable **OpenAPI 3.1.0** specification for `/motogp/v1` |
-| [`examples/`](examples/) | Real, trimmed JSON response payloads captured live from `v2` and `v1` |
+| [`examples/`](examples/) | Anonymized, schema-faithful JSON response examples matching live `v2` and `v1` payloads |
 | [`scripts/check_api.py`](scripts/check_api.py) | Zero-dependency Python 3 polite drift-check & v1-deprecation detector |
 
 ---
@@ -88,6 +91,13 @@ python3 scripts/check_api.py
 # Or output machine-readable JSON for CI:
 python3 scripts/check_api.py --json
 ```
+
+---
+
+## Prior Art & Community Credits
+
+- [`robschmitt/MotoGP-API`](https://github.com/robschmitt/MotoGP-API) — pioneering community documentation of the MotoGP Pulselive `v1` Results & Broadcast APIs (including community issue reports `#5` on local-time `+00:00` session dates and `#6` on `isFinished=false` / `CURRENT` events).
+- All `v2` endpoints, `timing-gateway`, `sportsdata-gateway`, OpenAPI 3.1.0 specifications, and live drift checks in this repository were independently verified and authored from live HTTP observations.
 
 ---
 

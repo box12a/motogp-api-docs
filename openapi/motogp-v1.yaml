@@ -80,6 +80,20 @@ paths:
         "200":
           description: Array of session summaries with track weather conditions and PDF links.
 
+  /results/sessions/{sessionUuid}:
+    get:
+      tags: [Results]
+      operationId: getSessionDetail
+      summary: Single session detail with weather conditions, PDF links, and parent event
+      parameters:
+        - name: sessionUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Single session detail object (`condition`, `session_files`, `category`, `event`, `status`).
+
   /results/session/{sessionUuid}/classification:
     get:
       tags: [Results]

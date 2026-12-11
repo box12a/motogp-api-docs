@@ -7,134 +7,21 @@
     "time": "01:30.6810",
     "position": 1,
     "rider": {
-      "id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
-      "name": "Marco",
-      "surname": "Bezzecchi",
-      "country": {
-        "iso": "IT",
-        "name": "Italy",
-        "flag": "https://photos.motogp.com/countries/flags/iso2/IT.svg"
-      },
-      "career": {
-        "number": 72,
-        "team": {
-          "name": "Aprilia Racing",
-          "type": "Official",
-          "color": "#5f259f",
-          "text_color": "#ffffff",
-          "background_picture": "https://photos.motogp.com/teams/1/1/11d18b37-baba-400a-80c2-f8ddf040f97e/teamname-bg.png",
-          "picture": null
-        },
-        "pictures": {
-          "profile": {
-            "main": "https://photos.motogp.com/riders/e/6/e622ec5b-5ccf-457c-a67f-ec028f0ddf6e/2026/profile/main-590216.png",
-            "secondary": null
-          }
-        }
-      }
-    }
-  },
-  {
-    "session": "PR",
-    "status": "FINISHED",
-    "date": "2026-11-27 15:00:00",
-    "category": "MotoGP™",
-    "time": "01:28.4830",
-    "position": 1,
-    "rider": {
-      "id": "23e50438-a657-4fb0-a190-3262b5472f29",
-      "name": "Marc",
-      "surname": "Marquez",
+      "id": "00000000-0000-4000-8000-000000002001",
+      "name": "Alex",
+      "surname": "Example",
       "country": {
         "iso": "ES",
         "name": "Spain",
         "flag": "https://photos.motogp.com/countries/flags/iso2/ES.svg"
       },
       "career": {
-        "number": 93,
+        "number": 99,
         "team": {
-          "name": "Ducati Lenovo Team",
+          "name": "Example Factory Team",
           "type": "Official",
           "color": "#ad0000",
-          "text_color": "#ffffff",
-          "background_picture": "https://photos.motogp.com/teams/8/9/892fff2f-7402-4fbd-99fb-5fd567d8a80c/teamname-bg.png",
-          "picture": null
-        },
-        "pictures": {
-          "profile": {
-            "main": "https://photos.motogp.com/riders/2/3/23e50438-a657-4fb0-a190-3262b5472f29/2026/profile/main-129758.png",
-            "secondary": null
-          }
-        }
-      }
-    }
-  },
-  {
-    "session": "FP2",
-    "status": "FINISHED",
-    "date": "2026-11-28 10:10:00",
-    "category": "MotoGP™",
-    "time": "01:29.5960",
-    "position": 1,
-    "rider": {
-      "id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
-      "name": "Marco",
-      "surname": "Bezzecchi",
-      "country": {
-        "iso": "IT",
-        "name": "Italy",
-        "flag": "https://photos.motogp.com/countries/flags/iso2/IT.svg"
-      },
-      "career": {
-        "number": 72,
-        "team": {
-          "name": "Aprilia Racing",
-          "type": "Official",
-          "color": "#5f259f",
-          "text_color": "#ffffff",
-          "background_picture": "https://photos.motogp.com/teams/1/1/11d18b37-baba-400a-80c2-f8ddf040f97e/teamname-bg.png",
-          "picture": null
-        },
-        "pictures": {
-          "profile": {
-            "main": "https://photos.motogp.com/riders/e/6/e622ec5b-5ccf-457c-a67f-ec028f0ddf6e/2026/profile/main-590216.png",
-            "secondary": null
-          }
-        }
-      }
-    }
-  },
-  {
-    "session": "Q1",
-    "status": "FINISHED",
-    "date": "2026-11-28 10:50:00",
-    "category": "MotoGP™",
-    "time": "01:29.0530",
-    "position": 1,
-    "rider": {
-      "id": "00db2312-15f2-4333-be5c-4bbff9d17aec",
-      "name": "Enea",
-      "surname": "Bastianini",
-      "country": {
-        "iso": "IT",
-        "name": "Italy",
-        "flag": "https://photos.motogp.com/countries/flags/iso2/IT.svg"
-      },
-      "career": {
-        "number": 23,
-        "team": {
-          "name": "Red Bull KTM Tech3",
-          "type": "Official",
-          "color": "#262626",
-          "text_color": "#ffffff",
-          "background_picture": "https://photos.motogp.com/teams/8/a/8a8633cd-a3e2-4a3d-aa24-66b99014a9dd/teamname-bg.png",
-          "picture": null
-        },
-        "pictures": {
-          "profile": {
-            "main": "https://photos.motogp.com/riders/0/0/00db2312-15f2-4333-be5c-4bbff9d17aec/2026/profile/main-868954.png",
-            "secondary": null
-          }
+          "text_color": "#ffffff"
         }
       }
     }

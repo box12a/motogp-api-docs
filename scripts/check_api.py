@@ -60,6 +60,7 @@ CHECKS: list[tuple[str, str, str, int]] = [
     ("v1 results/categories", "v1", f"/motogp/v1/results/categories?seasonUuid={SEASON_2026}", 200),
     ("v1 results/events", "v1", f"/motogp/v1/results/events?seasonUuid={SEASON_2026}", 200),
     ("v1 results/sessions", "v1", f"/motogp/v1/results/sessions?eventUuid={EVENT_VAL_2026}&categoryUuid={CAT_MOTOGP_RESULTS}", 200),
+    ("v1 results/sessions/{id}", "v1", f"/motogp/v1/results/sessions/{SESSION_VAL_RAC_2026}", 200),
     ("v1 results/standings (deprecated)", "v1", f"/motogp/v1/results/standings?seasonUuid={SEASON_2026}&categoryUuid={CAT_MOTOGP_RESULTS}", 410),
     ("v1 results/standings/files", "v1", f"/motogp/v1/results/standings/files?seasonUuid={SEASON_2026}&categoryUuid={CAT_MOTOGP_RESULTS}", 200),
     ("v1 results/circuit records", "v1", f"/motogp/v1/results/circuit/{CIRCUIT_VAL}/records", 200),

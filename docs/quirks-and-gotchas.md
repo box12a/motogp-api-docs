@@ -81,6 +81,13 @@ Calling `GET /v1/results/events?seasonUuid={uuid}&isFinished=false` can omit an 
 
 ---
 
+## 8b. Singular vs Plural `session` / `sessions` Paths in Results `v1`
+
+- Single session detail uses **plural** `sessions`: `GET /motogp/v1/results/sessions/{sessionUuid}` (`200 OK`).
+- Session classification uses **singular** `session`: `GET /motogp/v1/results/session/{sessionUuid}/classification` (`200 OK`), while `GET /v1/results/session/{sessionUuid}` returns `400 No static resource`.
+
+---
+
 ## 9. Upstream Spelling Typo: `lenght` / `lenght_units`
 
 In Broadcast `GET /v1/events`, circuit track objects spell length as **`"lenght"`** and **`"lenght_units"`** instead of `"length"`. (Note: `sportsdata-gateway/events/pulse/event` spells `"length"` correctly with `kiloMeters` camelCase!)
