@@ -1,0 +1,49 @@
+{
+  "00000000-0000-4000-8000-000000002001": {
+    "id": 900001,
+    "accountId": 1001,
+    "type": "PHOTO",
+    "title": "Alex Example Portrait",
+    "description": null,
+    "date": "2026-02-01T00:00:00+0000",
+    "location": null,
+    "coordinates": [],
+    "commentsOn": false,
+    "copyright": null,
+    "publishFrom": 1769904000000,
+    "publishTo": 0,
+    "tags": [
+      {
+        "id": 101,
+        "label": "sport-data-image:rider:main"
+      }
+    ],
+    "platform": "WEB",
+    "language": "en",
+    "additionalInfo": {},
+    "canonicalUrl": "https://www.motogp.com/en/photos/example/900001",
+    "references": [
+      {
+        "label": null,
+        "id": 5001,
+        "type": "MOTOGP_RIDER",
+        "sid": "00000000-0000-4000-8000-000000002001"
+      }
+    ],
+    "related": [],
+    "metadata": null,
+    "titleTranslations": null,
+    "lastModified": 1769904000000,
+    "titleUrlSegment": "alex-example-portrait",
+    "allowedUserGroups": [],
+    "allowedTerritories": [],
+    "subtitle": null,
+    "onDemandUrl": "https://resources.motogp.pulselive.com/photo-resources/example/rider-99.png",
+    "originalDetails": {
+      "width": 1200,
+      "height": 1200,
+      "aspectRatio": 1.0
+    },
+    "imageUrl": "https://resources.motogp.pulselive.com/photo-resources/example/rider-99.png"
+  }
+}

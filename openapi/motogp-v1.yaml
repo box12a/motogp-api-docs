@@ -1,21 +1,30 @@
 openapi: 3.1.0
 info:
   title: MotoGP Pulselive API (v1) — Unofficial Specification
-  version: 1.0.0-unofficial
+  version: 1.1.0-unofficial
   description: >
     Unofficial OpenAPI 3.1 specification for the public read-only MotoGP Pulselive v1 endpoints
-    covering Results, Broadcast/Rosters, Sessions, Timing Gateway, and Sportsdata Gateway
-    (verified live on 2026-12-11). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
+    covering Results, Broadcast/Rosters, Content, Timing Gateway, and Sportsdata Gateway
+    (verified live on 2026-12-11). Schemas are fully typed yet forward-compatible (open to
+    additional upstream properties). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
   license:
     name: MIT OR Apache-2.0
 servers:
+  - url: https://api.pulselive.motogp.com/motogp/v1
+    description: Production MotoGP Pulselive API v1 (primary hostname used by www.motogp.com)
   - url: https://api.motogp.pulselive.com/motogp/v1
-    description: Production MotoGP Pulselive API v1
+    description: Production MotoGP Pulselive API v1 (equivalent mirror/legacy hostname)
 tags:
   - name: Results
+    description: Seasons, categories, events, sessions, classifications, grids, files, records, and standings files.
   - name: Broadcast
+    description: Broadcast-enriched events, schedules, rosters, teams, and session pointers.
+  - name: Content
+    description: Rider editorial photo metadata keyed by Broadcast rider UUID.
   - name: Timing Gateway
+    description: Low-TTL (5s) live timing and projected championship standings feeds.
   - name: Sportsdata Gateway
+    description: Extended rider profiles, career/event statistics, head-to-head comparisons, leaderboards, and weekend timelines.
 
 paths:
   /results/seasons:
@@ -26,12 +35,19 @@ paths:
       responses:
         "200":
           description: Array of championship seasons (1949–present).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResultsSeason"
 
   /results/categories:
     get:
       tags: [Results]
       operationId: listResultsCategories
       summary: List categories for a season or event
+      description: Either `seasonUuid` or `eventUuid` must be provided; omitting both returns HTTP 400.
       parameters:
         - name: seasonUuid
           in: query
@@ -42,6 +58,18 @@ paths:
       responses:
         "200":
           description: Array of Results API categories (`id`, `name`, `legacy_id`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryRef"
+        "400":
+          description: Neither `eventUuid` nor `seasonUuid` was provided.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /results/events:
     get:
@@ -56,11 +84,23 @@ paths:
         - name: isFinished
           in: query
           required: false
-          description: Optional; omit to avoid missing ongoing (`CURRENT`) events.
+          description: Optional filter (`true` = finished events only). Omit to avoid missing ongoing (`CURRENT`) events.
           schema: { type: boolean }
       responses:
         "200":
-          description: Array of season events.
+          description: Array of season events with `toad_api_uuid` bridge to Broadcast API.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResultsEvent"
+        "400":
+          description: Missing required `seasonUuid`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /results/sessions:
     get:
@@ -78,13 +118,26 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Array of session summaries with track weather conditions and PDF links.
+          description: Array of session summaries with weather conditions and polymorphic `session_files`.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResultsSession"
+        "400":
+          description: Missing `eventUuid` or `categoryUuid`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /results/sessions/{sessionUuid}:
     get:
       tags: [Results]
       operationId: getSessionDetail
       summary: Single session detail with weather conditions, PDF links, and parent event
+      description: Uses plural `sessions` path (unlike singular `session` on `/results/session/{sessionUuid}/classification`).
       parameters:
         - name: sessionUuid
           in: path
@@ -92,7 +145,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Single session detail object (`condition`, `session_files`, `category`, `event`, `status`).
+          description: Single session detail object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultsSession"
 
   /results/session/{sessionUuid}/classification:
     get:
@@ -104,12 +161,22 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+        - name: seasonYear
+          in: query
+          required: false
+          description: Optional championship year (observed no-op / disambiguation parameter).
+          schema: { type: integer }
         - name: test
           in: query
+          required: false
           schema: { type: boolean, default: false }
       responses:
         "200":
           description: Session classification, records, and PDF reports.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassificationV1Response"
 
   /results/event/{eventUuid}/category/{categoryUuid}/grid:
     get:
@@ -128,6 +195,12 @@ paths:
       responses:
         "200":
           description: Ordered starting grid positions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResultsGridRow"
 
   /results/event/{eventUuid}/category/{categoryUuid}/files:
     get:
@@ -145,7 +218,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Map of official event/category PDF URLs.
+          description: Official event/category PDF URL map.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventCategoryFilesResponse"
 
   /results/standings:
     get:
@@ -165,6 +242,10 @@ paths:
       responses:
         "410":
           description: Permanently retired; response directs clients to `/motogp/v2/results/world-standings`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /results/standings/bmwaward:
     get:
@@ -178,7 +259,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: BMW M Award qualifying standings.
+          description: BMW M Award qualifying standings and PDF report URL.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BmwAwardV1Response"
 
   /results/standings/files:
     get:
@@ -196,7 +281,17 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Official PDF URLs for riders, rookie, independent, constructors, and teams standings.
+          description: Official PDF URLs grouped under `riders_results` and `riders_championship`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandingsFilesResponse"
+        "404":
+          description: No events/standings files exist yet for the requested season (`event_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /results/circuit/{circuitUuid}/records:
     get:
@@ -210,7 +305,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Circuit record map keyed by class name (`MotoGP™`, `Moto2™`, `Moto3™`).
+          description: Circuit metadata and record map keyed by class name (`MotoGP™`, `Moto2™`, `Moto3™`, etc.).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitRecordsResponse"
 
   /results/riders-placement:
     get:
@@ -225,11 +324,16 @@ paths:
         - name: categoryName
           in: query
           required: true
+          description: Case-insensitive class name (e.g. `motogp`, `moto2`, `moto3`, `motoe` or `MotoGP`).
           schema: { type: string }
-          example: MotoGP
+          example: motogp
       responses:
         "200":
-          description: Ranked list of riders by wins at the circuit.
+          description: Paginated list of riders ranked by wins at the circuit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitRiderStatsPage"
 
   /results/riders-poles:
     get:
@@ -244,11 +348,16 @@ paths:
         - name: categoryName
           in: query
           required: true
+          description: Case-insensitive class name (e.g. `motogp`, `moto2`, `moto3`, `motoe` or `MotoGP`).
           schema: { type: string }
-          example: MotoGP
+          example: motogp
       responses:
         "200":
-          description: Ranked list of riders by pole positions at the circuit.
+          description: Paginated list of riders ranked by pole positions at the circuit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitRiderStatsPage"
 
   /categories:
     get:
@@ -263,26 +372,58 @@ paths:
       responses:
         "200":
           description: Array of Broadcast categories (`id`, `name`, `legacy_id`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryRef"
 
   /events:
     get:
       tags: [Broadcast]
       operationId: listBroadcastEvents
       summary: List Broadcast-enriched events with circuit assets and timezone schedules
+      description: >
+        Returns Broadcast events for a season year. Verified active optional filters are `kind`
+        (`GP`, `TEST`, `MEDIA`) and `status` (`FINISHED`, `LIVE`, `CURRENT`, `NOT_STARTED`).
+        Note: `test=false` is silently ignored on this Broadcast route.
       parameters:
         - name: seasonYear
           in: query
           required: true
           schema: { type: integer }
+        - name: kind
+          in: query
+          required: false
+          description: Active filter verified live (`GP` = Grands Prix, `TEST` = official tests, `MEDIA` = media events).
+          schema:
+            type: string
+            enum: [GP, TEST, MEDIA]
+        - name: status
+          in: query
+          required: false
+          description: Optional event status filter (e.g. `FINISHED`).
+          schema:
+            type: string
       responses:
         "200":
           description: Array of Broadcast events.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BroadcastEvent"
 
   /events/{eventUuid}:
     get:
       tags: [Broadcast]
       operationId: getBroadcastEvent
       summary: Single Broadcast event detail (use `toad_api_uuid` from Results)
+      description: >
+        Detailed event object including reverse bridge keys `results-api-event-uuid` and
+        `results-api-circuit-uuid` linking back to the Results API.
       parameters:
         - name: eventUuid
           in: path
@@ -290,27 +431,37 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Detailed event object with broadcasts schedule and circuit metadata.
+          description: Detailed Broadcast event object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BroadcastEvent"
 
   /riders:
     get:
       tags: [Broadcast]
       operationId: listRiders
-      summary: List riders with portraits, flags, and official team colors
-      parameters:
-        - name: seasonYear
-          in: query
-          required: false
-          schema: { type: integer }
+      summary: List active current-season riders with portraits, flags, and official team colors
+      description: >
+        Returns all active riders for the current championship season across categories.
+        Query parameters (`seasonYear`, `year`, `categoryUuid`) and `Accept-Language` headers are
+        silently ignored by the server; to retrieve historical season rosters, use
+        `GET /motogp/v1/teams?categoryUuid=...&seasonYear=...`.
       responses:
         "200":
-          description: Array of rider profiles.
+          description: Array of current-season rider profiles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BroadcastRiderSummary"
 
   /riders/{riderUuid}:
     get:
       tags: [Broadcast]
       operationId: getRiderDetail
-      summary: Single rider detail with full career history
+      summary: Single rider detail with full career history and multilingual biography
       parameters:
         - name: riderUuid
           in: path
@@ -318,7 +469,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Rider profile with `career[]`.
+          description: Rider profile with `career[]` and multilingual `biography.text` map.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BroadcastRiderDetail"
 
   /riders/{riderLegacyId}/stats:
     get:
@@ -333,7 +488,11 @@ paths:
           example: 7444
       responses:
         "200":
-          description: First GP, first win, first pole, and milestone events per class.
+          description: Career totals per class and milestone events (`first_grand_prix`, `last_wins`, sprint milestones, etc.).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiderMilestonesResponse"
 
   /riders/{riderLegacyId}/statistics:
     get:
@@ -349,12 +508,18 @@ paths:
       responses:
         "200":
           description: Array of per-season starts, wins, podiums, poles, points, and final rank.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiderSeasonStatRow"
 
   /teams:
     get:
       tags: [Broadcast]
       operationId: listTeams
-      summary: List teams for a Broadcast category UUID and season year
+      summary: List teams and rider lineups for a Broadcast category UUID and season year
       parameters:
         - name: categoryUuid
           in: query
@@ -368,6 +533,18 @@ paths:
       responses:
         "200":
           description: Array of teams with official hex colors, pictures, and rider lineups.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BroadcastTeam"
+        "400":
+          description: Missing required `categoryUuid` or `seasonYear`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /sessions/last:
     get:
@@ -377,58 +554,127 @@ paths:
       parameters:
         - name: event-type
           in: query
+          description: Verified active filter (e.g. `sport`, `media`).
           schema: { type: string }
+          example: sport
         - name: broadcast-type
           in: query
+          description: Verified active filter (e.g. `session`, `media`).
           schema: { type: string }
+          example: session
         - name: event-kind
           in: query
+          description: Verified active filter (`GP`, `TEST`, `MEDIA`).
           schema: { type: string }
+          example: GP
         - name: category
           in: query
-          schema: { type: string }
+          description: Integer category timing/legacy ID (`3` = MotoGP, `2` = Moto2, `1` = Moto3, `19` = MotoE).
+          schema: { type: integer }
+          example: 3
       responses:
         "200":
-          description: Last session object with embedded event and circuit info.
+          description: Last session object with embedded event and circuit metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BroadcastSession"
 
   /sessions/next:
     get:
       tags: [Broadcast]
-      operationId: getNextLiveSession
-      summary: Next upcoming live broadcast session
+      operationId: getNextSession
+      summary: Next upcoming scheduled or live broadcast session
+      description: >
+        Omitting `live` or passing `live=false` returns HTTP 200 with the next scheduled session
+        (even during off-season). Passing `live=true` returns HTTP 404 (`next_broadcast_not_found`)
+        when no live broadcasts are currently scheduled.
       parameters:
         - name: live
           in: query
-          schema: { type: boolean, default: true }
+          required: false
+          schema: { type: boolean }
       responses:
         "200":
-          description: Next scheduled live session.
+          description: Next scheduled broadcast session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BroadcastSession"
         "404":
           description: No upcoming live broadcasts scheduled (`next_broadcast_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /content/riders/photos:
+    get:
+      tags: [Content]
+      operationId: listRiderPhotos
+      summary: Map of editorial rider photos keyed by Broadcast rider UUID
+      description: >
+        Public photo metadata catalog used by `www.motogp.com` rider grids and standings views.
+        Returns a dictionary keyed by Broadcast rider UUID.
+      parameters:
+        - name: tag
+          in: query
+          required: false
+          description: Photo tag filter (e.g. `sport-data-image:rider:main`).
+          schema: { type: string }
+          example: "sport-data-image:rider:main"
+        - name: motogp_category
+          in: query
+          required: false
+          description: Optional Broadcast category UUID to filter riders to a single class (e.g. MotoGP = `737ab122-76e1-4081-bedb-334caaa18c70`).
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Dictionary mapping Broadcast rider UUIDs to editorial photo objects.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiderPhotosMap"
 
   /timing-gateway/livetiming-lite:
     get:
       tags: [Timing Gateway]
       operationId: getLiveTimingLite
       summary: Real-time live timing feed (5s CDN cache)
+      description: >
+        Active or latest session live timing feed (`Cache-Control: public, max-age=5`).
+        Schema verified against a completed/off-season session snapshot; during active sessions,
+        live lap fields update continuously.
       responses:
         "200":
-          description: Live timing `head`, `rider` map, and `event` metadata.
+          description: Live timing `head`, `rider` map keyed by order string (`"1"`, `"2"`, ...), and `event` metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveTimingLiteResponse"
 
   /timing-gateway/live-standing:
     get:
       tags: [Timing Gateway]
       operationId: getLiveStanding
       summary: Real-time projected championship standings during live sessions
+      description: >
+        Projected championship standings during live race/sprint sessions. During off-season or
+        outside active race sessions, `rider` is emitted as an empty JSON array `[]` (observed
+        off-season snapshot; in-session `rider` rows may be a map or array).
       responses:
         "200":
-          description: Live standings head and projected classification.
+          description: Live standings head and projected rider rows (or empty array off-season).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveStandingResponse"
 
   /sportsdata-gateway/riders/pulse/rider/{riderUuid}:
     get:
       tags: [Sportsdata Gateway]
       operationId: getSportsdataRiderInfo
-      summary: Extended rider profile with physical attributes and biography
+      summary: Extended rider profile with physical attributes, social media, and biography
       parameters:
         - name: riderUuid
           in: path
@@ -436,7 +682,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Extended rider profile.
+          description: Extended Sportsdata rider profile.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BroadcastRiderDetail"
 
   /sportsdata-gateway/riders/pulse/statistics:
     get:
@@ -450,10 +700,16 @@ paths:
           schema: { type: string, format: uuid }
         - name: show_career
           in: query
+          required: false
+          description: When `true`, includes class-specific `career_<Class>` keys (e.g. `career_MotoGP™`); when `false`, returns only `season` and `career`.
           schema: { type: boolean, default: true }
       responses:
         "200":
-          description: Season and career statistics summary.
+          description: Season, overall career, and optional per-class statistics summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SportsdataRiderStatisticsResponse"
 
   /sportsdata-gateway/riders/pulse/event-stats:
     get:
@@ -467,7 +723,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         "200":
-          description: Map of `"<year> <category>"` to event-by-event Sprint & Race results.
+          description: Map of `"<year> <category>"` (e.g. `"2026 MotoGP™"`) to event-by-event Sprint & Race results.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SportsdataRiderEventStatsResponse"
 
   /sportsdata-gateway/riders/pulse/statistics/comparison:
     get:
@@ -490,6 +750,10 @@ paths:
       responses:
         "200":
           description: Side-by-side profile and career/season stats keyed by rider UUID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SportsdataRiderComparisonResponse"
 
   /sportsdata-gateway/riders/pulse/statistics/world-champions:
     get:
@@ -506,7 +770,201 @@ paths:
           schema: { type: integer, default: 100 }
       responses:
         "200":
-          description: Array of World Champions ordered by championship count.
+          description: Array of World Champions ordered by championship count (`quantity`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataQuantityLeaderboardRow"
+
+  /sportsdata-gateway/riders/pulse/statistics/gp-wins:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: listSeasonGpWins
+      summary: Grand Prix race wins leaderboard for a season
+      description: >
+        Lives under `/statistics/gp-wins` (unlike `/podiums`, `/poles`, `/fastest-laps`, and
+        `/sprint-wins`, which live directly under `/riders/pulse/`).
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+          example: 2026
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+          example: MotoGP
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer }
+          example: 10
+      responses:
+        "200":
+          description: Ranked list of riders by GP wins (`times`, `position`, `rider`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataTimesPositionLeaderboardRow"
+        "400":
+          description: Missing required `season` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /sportsdata-gateway/riders/pulse/podiums:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: listSeasonPodiums
+      summary: Podium finishes leaderboard for a season
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+          example: 2026
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+          example: MotoGP
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer }
+          example: 10
+      responses:
+        "200":
+          description: Ranked list of riders by podium count (`times`, `rider`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataTimesLeaderboardRow"
+        "400":
+          description: Missing required `season` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /sportsdata-gateway/riders/pulse/poles:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: listSeasonPoles
+      summary: Pole positions leaderboard for a season
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+          example: 2026
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+          example: MotoGP
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer }
+          example: 10
+      responses:
+        "200":
+          description: Ranked list of riders by pole positions (`times`, `rider`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataTimesLeaderboardRow"
+        "400":
+          description: Missing required `season` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /sportsdata-gateway/riders/pulse/fastest-laps:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: listSeasonFastestLaps
+      summary: Race fastest laps leaderboard for a season
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+          example: 2026
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+          example: MotoGP
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer }
+          example: 10
+      responses:
+        "200":
+          description: Ranked list of riders by fastest laps (`times`, `rider`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataTimesLeaderboardRow"
+        "400":
+          description: Missing required `season` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /sportsdata-gateway/riders/pulse/sprint-wins:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: listSeasonSprintWins
+      summary: Sprint race wins leaderboard for a season
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+          example: 2026
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+          example: MotoGP
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer }
+          example: 10
+      responses:
+        "200":
+          description: Ranked list of riders by sprint wins (`full_name`, `position`, `quantity`, `rider`).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataSprintWinsRow"
+        "400":
+          description: Missing required `season` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /sportsdata-gateway/events/pulse/event:
     get:
@@ -526,6 +984,10 @@ paths:
       responses:
         "200":
           description: Event metadata and circuit dimensions (`meters`, `kiloMeters`, `miles`, `feet`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SportsdataEventResponse"
 
   /sportsdata-gateway/events/pulse/grid:
     get:
@@ -548,7 +1010,11 @@ paths:
           example: MotoGP
       responses:
         "200":
-          description: Enriched starting grid.
+          description: Enriched starting grid and optional `penalty` field.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SportsdataGridResponse"
 
   /sportsdata-gateway/events/pulse/event-timeline:
     get:
@@ -572,3 +1038,1091 @@ paths:
       responses:
         "200":
           description: Chronological array of sessions with P1 rider and lap time.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportsdataEventTimelineRow"
+
+components:
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: [string, "null"]
+        error_type:
+          type: [string, "null"]
+        message:
+          type: [string, "null"]
+        details:
+          type: [string, "null"]
+
+    CountryRef:
+      type: object
+      properties:
+        iso:
+          type: [string, "null"]
+        name:
+          type: [string, "null"]
+        region_iso:
+          type: [string, "null"]
+        flag:
+          type: [string, "null"]
+          format: uri
+
+    CategoryRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        legacy_id:
+          type: [integer, "null"]
+
+    ConstructorRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        legacy_id:
+          type: [integer, "null"]
+
+    ResultsSeason:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: [string, "null"]
+        year:
+          type: integer
+        current:
+          type: boolean
+        active:
+          type: [boolean, "null"]
+
+    FileMenuEntry:
+      type: object
+      properties:
+        url:
+          type: [string, "null"]
+          format: uri
+        menu_position:
+          type: [integer, "null"]
+
+    PolymorphicFileValue:
+      description: Grand Prix sessions emit `{ url, menu_position }` objects; official test sessions emit bare URL strings or `null`.
+      oneOf:
+        - $ref: "#/components/schemas/FileMenuEntry"
+        - type: string
+          format: uri
+        - type: "null"
+
+    ResultsCircuitRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        legacy_id:
+          type: [integer, "null"]
+        place:
+          type: [string, "null"]
+        nation:
+          type: [string, "null"]
+        events_id:
+          type: [string, "null"]
+
+    ResultsEvent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sponsored_name:
+          type: [string, "null"]
+        additional_name:
+          type: [string, "null"]
+        short_name:
+          type: string
+        test:
+          type: boolean
+        status:
+          type: [string, "null"]
+        date_start:
+          type: [string, "null"]
+        date_end:
+          type: [string, "null"]
+        toad_api_uuid:
+          type: [string, "null"]
+          format: uuid
+          description: Bridge UUID to `GET /motogp/v1/events/{toad_api_uuid}`.
+        country:
+          $ref: "#/components/schemas/CountryRef"
+        circuit:
+          oneOf:
+            - $ref: "#/components/schemas/ResultsCircuitRef"
+            - type: "null"
+        season:
+          oneOf:
+            - $ref: "#/components/schemas/ResultsSeason"
+            - type: string
+            - type: "null"
+        legacy_id:
+          type: [array, "null"]
+          items:
+            type: object
+            properties:
+              categoryId: { type: integer }
+              eventId: { type: integer }
+        event_files:
+          oneOf:
+            - type: object
+              additionalProperties:
+                $ref: "#/components/schemas/PolymorphicFileValue"
+            - type: array
+              maxItems: 0
+            - type: "null"
+
+    SessionCondition:
+      type: object
+      properties:
+        track: { type: [string, "null"] }
+        air: { type: [string, "null"] }
+        humidity: { type: [string, "null"] }
+        ground: { type: [string, "null"] }
+        weather: { type: [string, "null"] }
+
+    ResultsSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: [string, "null"]
+          description: Local track time despite carrying a `+00:00` suffix.
+        number:
+          type: [integer, "null"]
+        type:
+          type: string
+        status:
+          type: [string, "null"]
+        circuit:
+          type: [string, "null"]
+        condition:
+          oneOf:
+            - $ref: "#/components/schemas/SessionCondition"
+            - type: "null"
+        session_files:
+          oneOf:
+            - type: object
+              additionalProperties:
+                $ref: "#/components/schemas/PolymorphicFileValue"
+            - type: array
+              maxItems: 0
+            - type: "null"
+        category:
+          $ref: "#/components/schemas/CategoryRef"
+        event:
+          $ref: "#/components/schemas/ResultsEvent"
+
+    ResultsRiderRef:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        full_name: { type: string }
+        country: { $ref: "#/components/schemas/CountryRef" }
+        legacy_id: { type: [integer, "null"] }
+        riders_id: { type: [string, "null"] }
+        number: { type: [integer, "null"] }
+        riders_api_uuid: { type: [string, "null"] }
+
+    ResultsTeamV1Ref:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        legacy_id: { type: [integer, "null"] }
+        season: { $ref: "#/components/schemas/ResultsSeason" }
+
+    ClassificationV1Response:
+      type: object
+      properties:
+        classification:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              position: { type: [integer, "null"] }
+              rider: { $ref: "#/components/schemas/ResultsRiderRef" }
+              team:
+                oneOf:
+                  - $ref: "#/components/schemas/ResultsTeamV1Ref"
+                  - type: "null"
+              constructor: { $ref: "#/components/schemas/ConstructorRef" }
+              average_speed: { type: [number, "null"] }
+              top_speed: { type: [number, "null"] }
+              best_lap:
+                type: [object, "null"]
+                properties:
+                  number: { type: [integer, "null"] }
+                  time: { type: [string, "null"] }
+              fastest_lap: { type: [string, "null"] }
+              gap:
+                type: [object, "null"]
+                properties:
+                  first: { type: [string, "null"] }
+                  lap: { type: [string, "null"] }
+                  prev: { type: [string, "null"] }
+              total_laps: { type: [integer, "null"] }
+              time: { type: [string, "null"] }
+              points: { type: [number, "null"] }
+              status: { type: [string, "null"] }
+        records:
+          type: [array, "null"]
+          items:
+            type: object
+            properties:
+              type: { type: string }
+              rider: { $ref: "#/components/schemas/ResultsRiderRef" }
+              bestLap:
+                type: [object, "null"]
+                properties:
+                  number: { type: [integer, "null"] }
+                  time: { type: [string, "null"] }
+              speed: { type: [string, "null"] }
+              year: { type: [integer, "null"] }
+              isNewRecord: { type: boolean }
+        file: { type: [string, "null"], format: uri }
+        files: { type: [object, array, "null"] }
+
+    ResultsGridRow:
+      type: object
+      properties:
+        rider: { $ref: "#/components/schemas/ResultsRiderRef" }
+        category: { $ref: "#/components/schemas/CategoryRef" }
+        event: { $ref: "#/components/schemas/ResultsEvent" }
+        qualifying_position: { type: [integer, "null"] }
+        qualifying_time: { type: [string, "null"] }
+        team_name: { type: [string, "null"] }
+
+    EventCategoryFilesResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        event_category_files:
+          oneOf:
+            - type: object
+              additionalProperties:
+                $ref: "#/components/schemas/PolymorphicFileValue"
+            - type: array
+              maxItems: 0
+            - type: "null"
+
+    BmwAwardV1Response:
+      type: object
+      properties:
+        file: { type: [string, "null"], format: uri }
+        classification:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              position: { type: [integer, "null"] }
+              rider: { $ref: "#/components/schemas/ResultsRiderRef" }
+              team: { $ref: "#/components/schemas/ResultsTeamV1Ref" }
+              constructor: { $ref: "#/components/schemas/ConstructorRef" }
+              countryShortName: { type: [string, "null"] }
+              points: { type: number }
+              event: { $ref: "#/components/schemas/ResultsEvent" }
+
+    StandingsFilesResponse:
+      type: object
+      properties:
+        riders_results:
+          type: [object, "null"]
+          properties:
+            podiums: { type: [string, "null"] }
+            pole_positions: { type: [string, "null"] }
+            nations_statistics: { type: [string, "null"] }
+            riders_all_time: { type: [string, "null"] }
+          additionalProperties: { type: [string, "null"] }
+        riders_championship:
+          type: [object, "null"]
+          properties:
+            independent_team_rider: { type: [string, "null"] }
+            rookie_of_the_year: { type: [string, "null"] }
+            season_statistics: { type: [string, "null"] }
+            bmw_award: { type: [string, "null"] }
+          additionalProperties: { type: [string, "null"] }
+
+    CircuitRecordEntry:
+      type: object
+      properties:
+        rider: { $ref: "#/components/schemas/ResultsRiderRef" }
+        year: { type: [string, integer, "null"] }
+        speed: { type: [string, "null"] }
+        time: { type: [string, "null"] }
+        category: { $ref: "#/components/schemas/CategoryRef" }
+        constructor: { $ref: "#/components/schemas/ConstructorRef" }
+
+    CircuitRiderCountItem:
+      type: object
+      properties:
+        times: { type: integer }
+        position: { type: [integer, "null"] }
+        rider:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            riders_id: { type: [string, "null"] }
+            legacy_id: { type: [integer, "null"] }
+            name: { type: string }
+            country_iso: { type: [string, "null"] }
+            riders_api_uuid: { type: [string, "null"] }
+
+    CircuitRecordsResponse:
+      type: object
+      properties:
+        circuit:
+          oneOf:
+            - $ref: "#/components/schemas/ResultsCircuitRef"
+            - type: "null"
+        records:
+          type: object
+          description: Keyed by class name (`MotoGP™`, `Moto2™`, `Moto3™`, etc.).
+          additionalProperties:
+            type: object
+            properties:
+              topSpeed: { oneOf: [{ $ref: "#/components/schemas/CircuitRecordEntry" }, { type: "null" }] }
+              fastestLap: { oneOf: [{ $ref: "#/components/schemas/CircuitRecordEntry" }, { type: "null" }] }
+              allTimeLap: { oneOf: [{ $ref: "#/components/schemas/CircuitRecordEntry" }, { type: "null" }] }
+              bestRaceLap: { oneOf: [{ $ref: "#/components/schemas/CircuitRecordEntry" }, { type: "null" }] }
+              bestPole: { oneOf: [{ $ref: "#/components/schemas/CircuitRecordEntry" }, { type: "null" }] }
+              circuitRecord: { oneOf: [{ $ref: "#/components/schemas/CircuitRecordEntry" }, { type: "null" }] }
+              mostWins:
+                type: [array, "null"]
+                items: { $ref: "#/components/schemas/CircuitRiderCountItem" }
+              mostPoles:
+                type: [array, "null"]
+                items: { $ref: "#/components/schemas/CircuitRiderCountItem" }
+
+    PaginationEnvelope:
+      type: object
+      properties:
+        Pagination-Limit: { type: integer }
+        Pagination-Page: { type: integer }
+        Pagination-Total: { type: integer }
+        Pagination-Total-Results: { type: integer }
+
+    CircuitRiderStatsPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CircuitRiderCountItem"
+        pagination:
+          $ref: "#/components/schemas/PaginationEnvelope"
+
+    MeasurementUnits:
+      type: object
+      properties:
+        meters: { type: [number, "null"] }
+        kiloMeters: { type: [number, "null"] }
+        miles: { type: [number, "null"] }
+        feet: { type: [number, "null"] }
+
+    MediaAsset:
+      type: object
+      properties:
+        id: { type: [string, "null"] }
+        name: { type: [string, "null"] }
+        type: { type: [string, "null"] }
+        quality: { type: [string, "null"] }
+        path: { type: [string, "null"], format: uri }
+        mimetype: { type: [string, "null"] }
+
+    BroadcastTrack:
+      type: object
+      description: Note upstream spelling typo `lenght` / `lenght_units`.
+      properties:
+        id: { type: string, format: uuid }
+        first_grid: { type: [string, "null"] }
+        box_entry: { type: [boolean, "null"] }
+        box_exit: { type: [boolean, "null"] }
+        lenght: { type: [string, "null"] }
+        lenght_units: { oneOf: [{ $ref: "#/components/schemas/MeasurementUnits" }, { type: "null" }] }
+        width: { type: [string, "null"] }
+        width_units: { oneOf: [{ $ref: "#/components/schemas/MeasurementUnits" }, { type: "null" }] }
+        longest_straight: { type: [string, "null"] }
+        longest_straight_units: { oneOf: [{ $ref: "#/components/schemas/MeasurementUnits" }, { type: "null" }] }
+        left_corners: { type: [string, integer, "null"] }
+        right_corners: { type: [string, integer, "null"] }
+        is_active: { type: [boolean, "null"] }
+        modification_date: { type: [string, "null"] }
+        assets:
+          oneOf:
+            - type: object
+              additionalProperties: { $ref: "#/components/schemas/MediaAsset" }
+            - type: array
+              maxItems: 0
+            - type: "null"
+
+    BroadcastCircuit:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        iso_code: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        region: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        postal_code: { type: [string, "null"] }
+        address: { type: [string, "null"] }
+        lat: { type: [string, "null"] }
+        lng: { type: [string, "null"] }
+        place_id: { type: [string, "null"] }
+        constructed: { type: [integer, "null"] }
+        designer: { type: [string, "null"] }
+        active: { type: [boolean, "null"] }
+        timing_id: { type: [integer, "null"] }
+        track: { oneOf: [{ $ref: "#/components/schemas/BroadcastTrack" }, { type: "null" }] }
+        tracks:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/BroadcastTrack" }
+        user_location:
+          type: [object, "null"]
+          properties:
+            lat: { type: [string, "null"] }
+            lng: { type: [string, "null"] }
+            radius: { type: [integer, "null"] }
+
+    BroadcastCategory:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        acronym: { type: [string, "null"] }
+        name: { type: string }
+        active: { type: [boolean, "null"] }
+        timing_id: { type: [integer, "null"] }
+        priority: { type: [integer, "null"] }
+
+    BroadcastSession:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        shortname: { type: [string, "null"] }
+        name: { type: [string, "null"] }
+        date_start: { type: [string, "null"], description: "ISO-8601 timestamp with timezone offset (sometimes colonless, e.g. `+0100`)." }
+        date_end: { type: [string, "null"] }
+        remain: { type: [integer, "null"] }
+        type: { type: [string, "null"] }
+        kind: { type: [string, "null"] }
+        status: { type: [string, "null"] }
+        progressive: { type: [integer, "null"] }
+        gp_day: { type: [integer, "null"] }
+        timing_id: { type: [integer, "null"] }
+        num_laps: { type: [integer, "null"] }
+        has_timing: { type: [boolean, "null"] }
+        has_live: { type: [boolean, "null"] }
+        has_report: { type: [boolean, "null"] }
+        has_results: { type: [boolean, "null"] }
+        has_on_demand: { type: [boolean, "null"] }
+        is_live: { type: [boolean, "null"] }
+        is_live_timing: { type: [boolean, "null"] }
+        live: { type: [boolean, "null"] }
+        show_in_ott: { type: [boolean, "null"] }
+        show_in_calendar: { type: [boolean, "null"] }
+        category: { oneOf: [{ $ref: "#/components/schemas/BroadcastCategory" }, { type: "null" }] }
+        season: { oneOf: [{ $ref: "#/components/schemas/ResultsSeason" }, { type: "null" }] }
+        event: { type: [object, "null"], description: "Embedded Broadcast event metadata on `/sessions/last` and `/sessions/next`." }
+
+    BroadcastEvent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        additional_name: { type: [string, "null"] }
+        shortname: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        type: { type: [string, "null"], description: "`SPORT` or `MEDIA`." }
+        kind: { type: [string, "null"], description: "`GP`, `TEST`, or `MEDIA`." }
+        status: { type: [string, "null"] }
+        date_start: { type: [string, "null"] }
+        date_end: { type: [string, "null"] }
+        time_zone: { type: [string, "null"] }
+        sequence: { type: [integer, "null"] }
+        timing_id: { type: [integer, "null"] }
+        hashtag: { type: [string, "null"] }
+        url: { type: [string, "null"] }
+        show_in_ott: { type: [boolean, "null"] }
+        show_in_calendar: { type: [boolean, "null"] }
+        has_results: { type: [boolean, "null"] }
+        remain: { type: [integer, "null"] }
+        results-api-event-uuid: { type: [string, "null"], format: uuid, description: "Reverse bridge UUID to Results API event." }
+        results-api-circuit-uuid: { type: [string, "null"], format: uuid, description: "Reverse bridge UUID to Results API circuit." }
+        season: { oneOf: [{ $ref: "#/components/schemas/ResultsSeason" }, { type: "null" }] }
+        circuit: { oneOf: [{ $ref: "#/components/schemas/BroadcastCircuit" }, { type: "null" }] }
+        categories:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/BroadcastCategory" }
+        event_categories:
+          type: [array, "null"]
+          items:
+            type: object
+            properties:
+              category_id: { type: string, format: uuid }
+              category_timing_id: { type: integer }
+              timing_id: { type: integer }
+              extra_timing_id: { type: [integer, "null"] }
+              sequence: { type: integer }
+              num_laps: { type: [integer, "null"] }
+              sprint_num_laps: { type: [integer, "null"] }
+              red_flag: { type: [integer, "null"] }
+              sprint_red_flag: { type: [integer, "null"] }
+              distance: { oneOf: [{ $ref: "#/components/schemas/MeasurementUnits" }, { type: "null" }] }
+        broadcasts:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/BroadcastSession" }
+        assets:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/MediaAsset" }
+
+    RiderCareerStep:
+      type: object
+      properties:
+        id: { type: [string, "null"] }
+        season: { type: [integer, "null"] }
+        number: { type: [integer, "null"] }
+        sponsored_team: { type: [string, "null"] }
+        in_grid: { type: [boolean, "null"] }
+        short_nickname: { type: [string, "null"] }
+        current: { type: [boolean, "null"] }
+        type: { type: [string, "null"] }
+        category: { oneOf: [{ $ref: "#/components/schemas/CategoryRef" }, { type: "null" }] }
+        team:
+          type: [object, "null"]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            legacy_id: { type: [integer, "null"] }
+            type: { type: [string, "null"] }
+            color: { type: [string, "null"] }
+            text_color: { type: [string, "null"] }
+            picture: { type: [string, "null"] }
+            background_picture: { type: [string, "null"] }
+            constructor: { oneOf: [{ $ref: "#/components/schemas/ConstructorRef" }, { type: "null" }] }
+            category: { oneOf: [{ $ref: "#/components/schemas/CategoryRef" }, { type: "null" }] }
+        pictures:
+          type: [object, "null"]
+          properties:
+            profile: { type: [object, "null"], properties: { main: { type: [string, "null"] }, secondary: { type: [string, "null"] } } }
+            bike: { type: [object, "null"], properties: { main: { type: [string, "null"] }, secondary: { type: [string, "null"] } } }
+            helmet: { type: [object, "null"], properties: { main: { type: [string, "null"] }, secondary: { type: [string, "null"] } } }
+            number: { type: [string, "null"] }
+            portrait: { type: [string, "null"] }
+
+    BroadcastRiderSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        surname: { type: string }
+        nickname: { type: [string, "null"] }
+        legacy_id: { type: [integer, "null"] }
+        country: { $ref: "#/components/schemas/CountryRef" }
+        birth_city: { type: [string, "null"] }
+        birth_country: { type: [string, "null"] }
+        birth_date: { type: [string, "null"] }
+        years_old: { type: [integer, "null"] }
+        start_year: { type: [integer, "null"] }
+        retired_year: { type: [integer, "null"] }
+        retired: { type: [boolean, "null"] }
+        published: { type: [boolean, "null"] }
+        current_career_step: { oneOf: [{ $ref: "#/components/schemas/RiderCareerStep" }, { type: "null" }] }
+        famous_attributes: { type: [object, "null"] }
+
+    BroadcastRiderDetail:
+      allOf:
+        - $ref: "#/components/schemas/BroadcastRiderSummary"
+        - type: object
+          properties:
+            legend: { type: [boolean, "null"] }
+            legend_picture: { type: [string, "null"] }
+            merchandise_url: { type: [string, "null"] }
+            social_media: { type: [object, array, "null"] }
+            physical_attributes:
+              type: [object, "null"]
+              properties:
+                height: { type: [integer, "null"] }
+                weight: { type: [integer, "null"] }
+            biography:
+              type: [object, "null"]
+              properties:
+                text:
+                  oneOf:
+                    - type: object
+                      additionalProperties: { type: [string, "null"] }
+                      description: Multilingual HTML biography map (`en`, `es`, `fr`, `de`, `it`, ...).
+                    - type: string
+                    - type: "null"
+            career:
+              type: [array, "null"]
+              items: { $ref: "#/components/schemas/RiderCareerStep" }
+
+    BroadcastTeam:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        legacy_id: { type: [integer, "null"] }
+        type: { type: [string, "null"] }
+        color: { type: [string, "null"], description: "Hex color with leading `#`." }
+        text_color: { type: [string, "null"] }
+        picture: { type: [string, "null"] }
+        background_picture: { type: [string, "null"] }
+        published: { type: [boolean, "null"] }
+        constructor: { oneOf: [{ $ref: "#/components/schemas/ConstructorRef" }, { type: "null" }] }
+        riders:
+          type: array
+          items: { $ref: "#/components/schemas/BroadcastRiderSummary" }
+
+    RiderCategoryCountList:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              category: { $ref: "#/components/schemas/CategoryRef" }
+              count: { type: integer }
+        total: { type: integer }
+
+    RiderMilestoneEvent:
+      type: object
+      properties:
+        category: { $ref: "#/components/schemas/CategoryRef" }
+        event: { $ref: "#/components/schemas/ResultsEvent" }
+
+    RiderMilestonesResponse:
+      type: object
+      properties:
+        first_grand_prix: { type: [array, "null"], items: { $ref: "#/components/schemas/RiderMilestoneEvent" } }
+        first_podiums: { type: [array, "null"], items: { $ref: "#/components/schemas/RiderMilestoneEvent" } }
+        first_grand_prix_victories: { type: [array, "null"], items: { $ref: "#/components/schemas/RiderMilestoneEvent" } }
+        first_pole_positions: { type: [array, "null"], items: { $ref: "#/components/schemas/RiderMilestoneEvent" } }
+        first_race_fastest_lap: { type: [array, "null"], items: { $ref: "#/components/schemas/RiderMilestoneEvent" } }
+        last_wins: { type: [array, "null"], items: { $ref: "#/components/schemas/RiderMilestoneEvent" } }
+        world_championship_wins: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        grand_prix_victories: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        podiums: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        second_positions: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        third_positions: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        poles: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        race_fastest_laps: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        all_races: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        sprint_victories: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        sprint_podiums: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        sprint_second_positions: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        sprint_third_positions: { oneOf: [{ $ref: "#/components/schemas/RiderCategoryCountList" }, { type: "null" }] }
+        best_positions: { type: [array, "null"] }
+        best_grid_positions: { type: [array, "null"] }
+        best_qualify_positions: { type: [array, "null"] }
+
+    RiderSeasonStatRow:
+      type: object
+      properties:
+        season: { type: string }
+        category: { type: string }
+        rider: { type: [string, "null"] }
+        constructor: { type: [string, "null"] }
+        starts: { type: [integer, "null"] }
+        first_position: { type: [integer, "null"] }
+        second_position: { type: [integer, "null"] }
+        third_position: { type: [integer, "null"] }
+        podiums: { type: [integer, "null"] }
+        poles: { type: [integer, "null"] }
+        points: { type: [number, "null"] }
+        position: { type: [integer, "null"] }
+
+    RiderPhotoItem:
+      type: object
+      properties:
+        id: { type: integer }
+        accountId: { type: integer }
+        type: { type: string }
+        title: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        date: { type: [string, "null"] }
+        platform: { type: [string, "null"] }
+        language: { type: [string, "null"] }
+        canonicalUrl: { type: [string, "null"], format: uri }
+        onDemandUrl: { type: [string, "null"], format: uri }
+        imageUrl: { type: [string, "null"], format: uri }
+        lastModified: { type: [integer, "null"] }
+        tags:
+          type: [array, "null"]
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              label: { type: string }
+        references:
+          type: [array, "null"]
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              type: { type: string }
+              sid: { type: string }
+              label: { type: [string, "null"] }
+        originalDetails:
+          type: [object, "null"]
+          properties:
+            width: { type: integer }
+            height: { type: integer }
+            aspectRatio: { type: number }
+
+    RiderPhotosMap:
+      type: object
+      description: Dictionary keyed by Broadcast rider UUID.
+      additionalProperties:
+        $ref: "#/components/schemas/RiderPhotoItem"
+
+    TimingHead:
+      type: object
+      properties:
+        championship_id: { type: [string, "null"] }
+        category: { type: [string, "null"] }
+        circuit_id: { type: [string, "null"] }
+        circuit_name: { type: [string, "null"] }
+        global_event_id: { type: [string, "null"] }
+        event_id: { type: [string, "null"] }
+        event_tv_name: { type: [string, "null"] }
+        event_shortname: { type: [string, "null"] }
+        date: { type: [string, "null"] }
+        datet: { type: [integer, "null"] }
+        datst: { type: [integer, "null"] }
+        num_laps: { type: [integer, "null"] }
+        gmt: { type: [string, "null"] }
+        trsid: { type: [integer, "null"] }
+        session_id: { type: [string, "null"] }
+        session_type: { type: [integer, "null"] }
+        session_name: { type: [string, "null"] }
+        session_shortname: { type: [string, "null"] }
+        duration: { type: [string, "null"] }
+        remaining: { type: [string, "null"] }
+        session_status_id: { type: [string, "null"] }
+        session_status_name: { type: [string, "null"] }
+        date_formated: { type: [string, "null"] }
+        url: { type: [string, "null"] }
+
+    LiveTimingRiderRow:
+      type: object
+      properties:
+        order: { type: integer }
+        rider_id: { type: integer }
+        status_name: { type: string }
+        status_id: { type: string }
+        rider_number: { type: string }
+        color: { type: [string, "null"], description: "Hex color WITHOUT leading `#`." }
+        text_color: { type: [string, "null"] }
+        pos: { type: integer, description: "`-1` sentinel for unclassified (`NC`) riders." }
+        rider_shortname: { type: string }
+        rider_name: { type: string }
+        rider_surname: { type: string }
+        rider_nation: { type: [string, "null"] }
+        lap_time: { type: [string, "null"] }
+        num_lap: { type: [integer, "null"] }
+        last_lap_time: { type: [string, "null"] }
+        last_lap: { type: [integer, "null"] }
+        trac_status: { type: [string, "null"] }
+        team_name: { type: [string, "null"] }
+        bike_name: { type: [string, "null"] }
+        bike_id: { type: [integer, "null"] }
+        gap_first: { type: [string, "null"] }
+        gap_prev: { type: [string, "null"] }
+        on_pit: { type: [boolean, "null"] }
+
+    LiveTimingLiteResponse:
+      type: object
+      properties:
+        head: { $ref: "#/components/schemas/TimingHead" }
+        rider:
+          oneOf:
+            - type: object
+              additionalProperties: { $ref: "#/components/schemas/LiveTimingRiderRow" }
+            - type: array
+              maxItems: 0
+        event:
+          type: [object, "null"]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            shortname: { type: string }
+            date_start: { type: string }
+            date_end: { type: string }
+            remain: { type: integer }
+            type: { type: string }
+            kind: { type: string }
+            status: { type: string }
+            additional_name: { type: [string, "null"] }
+            time_zone: { type: [string, "null"] }
+            url: { type: [string, "null"] }
+            hashtag: { type: [string, "null"] }
+            season: { type: [integer, "null"] }
+            assets:
+              type: [array, "null"]
+              items: { type: object, properties: { type: { type: string }, path: { type: string } } }
+            circuit:
+              type: [object, "null"]
+              properties:
+                name: { type: string }
+                country: { type: [string, "null"] }
+                iso_code: { type: [string, "null"] }
+                region: { type: [string, "null"] }
+                length: { $ref: "#/components/schemas/MeasurementUnits" }
+                width: { $ref: "#/components/schemas/MeasurementUnits" }
+                longest_straight: { $ref: "#/components/schemas/MeasurementUnits" }
+                left_corners: { type: [string, integer, "null"] }
+                right_corners: { type: [string, integer, "null"] }
+                asset: { type: [string, "null"], format: uri }
+
+    LiveStandingResponse:
+      type: object
+      properties:
+        head: { $ref: "#/components/schemas/TimingHead" }
+        rider:
+          description: Projected live championship standings during active races; empty array `[]` off-season.
+          oneOf:
+            - type: object
+              additionalProperties: { type: object }
+            - type: array
+              items: { type: object }
+
+    SportsdataCareerTotals:
+      type: object
+      properties:
+        world_championship_wins: { type: [integer, "null"] }
+        seasons: { type: [integer, "null"] }
+        victories: { type: [integer, "null"] }
+        podiums: { type: [integer, "null"] }
+        races: { type: [integer, "null"] }
+        poles: { type: [integer, "null"] }
+        sprint_victories: { type: [integer, "null"] }
+        sprint_podiums: { type: [integer, "null"] }
+
+    SportsdataRiderStatisticsResponse:
+      type: object
+      properties:
+        season: { type: [object, "null"] }
+        career: { oneOf: [{ $ref: "#/components/schemas/SportsdataCareerTotals" }, { type: "null" }] }
+      additionalProperties:
+        description: Class-specific career buckets such as `career_MotoGP™` when `show_career=true`.
+        oneOf:
+          - $ref: "#/components/schemas/SportsdataCareerTotals"
+          - type: object
+          - type: "null"
+
+    SportsdataSessionResult:
+      type: object
+      properties:
+        position: { type: [integer, "null"] }
+        points: { type: [number, "null"] }
+        total_laps: { type: [integer, "null"] }
+        time: { type: [string, "null"] }
+        gap_first: { type: [number, "null"] }
+        gap_lap: { type: [integer, "null"] }
+        average_speed: { type: [number, "null"] }
+
+    SportsdataRiderEventStatsResponse:
+      type: object
+      description: Keyed by `"<year> <category>"` (e.g. `"2026 MotoGP™"`).
+      additionalProperties:
+        type: object
+        properties:
+          total_events: { type: integer }
+          events:
+            type: array
+            items:
+              type: object
+              properties:
+                additional_name: { type: [string, "null"] }
+                short_name: { type: string }
+                date_start: { type: [string, "null"] }
+                date_end: { type: [string, "null"] }
+                qualifying_position: { type: [integer, "null"] }
+                grid_time: { type: [string, "null"] }
+                total_points: { type: [number, "null"] }
+                SPR: { oneOf: [{ $ref: "#/components/schemas/SportsdataSessionResult" }, { type: "null" }] }
+                RAC: { oneOf: [{ $ref: "#/components/schemas/SportsdataSessionResult" }, { type: "null" }] }
+
+    SportsdataRiderComparisonResponse:
+      type: object
+      description: Keyed by Broadcast rider UUID (`rider_id1` and `rider_id2`).
+      additionalProperties:
+        type: object
+        properties:
+          profile:
+            type: object
+            properties:
+              name: { type: string }
+              surname: { type: string }
+              country: { $ref: "#/components/schemas/CountryRef" }
+              birth_date: { type: [string, "null"] }
+              birth_city: { type: [string, "null"] }
+              birth_country: { type: [string, "null"] }
+              years_old: { type: [integer, "null"] }
+          career_stats: { $ref: "#/components/schemas/SportsdataCareerTotals" }
+          season:
+            type: [object, "null"]
+            properties:
+              team_name: { type: [string, "null"] }
+              points: { type: [number, "null"] }
+              victories: { type: [integer, "null"] }
+              second_places: { type: [integer, "null"] }
+              third_places: { type: [integer, "null"] }
+              sprint_victories: { type: [integer, "null"] }
+              sprint_second_places: { type: [integer, "null"] }
+              sprint_third_places: { type: [integer, "null"] }
+              fastest_laps: { type: [integer, "null"] }
+              poles: { type: [integer, "null"] }
+              laps_first_position: { type: [integer, "null"] }
+              race_distance: { type: [number, "null"] }
+              practices_distance: { type: [number, "null"] }
+              event_laps_first_position: { type: [integer, "null"] }
+              event_race_distance: { type: [number, "null"] }
+              event_practices_distance: { type: [number, "null"] }
+              bike_name: { type: [string, "null"] }
+
+    SportsdataRiderMini:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        surname: { type: string }
+        country: { $ref: "#/components/schemas/CountryRef" }
+        career:
+          type: [object, "null"]
+          properties:
+            number: { type: [integer, "null"] }
+            team:
+              type: [object, "null"]
+              properties:
+                name: { type: [string, "null"] }
+                type: { type: [string, "null"] }
+                color: { type: [string, "null"] }
+                text_color: { type: [string, "null"] }
+                background_picture: { type: [string, "null"] }
+                picture: { type: [string, "null"] }
+            pictures:
+              type: [object, "null"]
+              properties:
+                profile:
+                  type: [object, "null"]
+                  properties:
+                    main: { type: [string, "null"] }
+                    secondary: { type: [string, "null"] }
+
+    SportsdataQuantityLeaderboardRow:
+      type: object
+      properties:
+        quantity: { type: integer }
+        rider: { $ref: "#/components/schemas/SportsdataRiderMini" }
+
+    SportsdataTimesLeaderboardRow:
+      type: object
+      properties:
+        times: { type: integer }
+        rider: { $ref: "#/components/schemas/SportsdataRiderMini" }
+
+    SportsdataTimesPositionLeaderboardRow:
+      type: object
+      properties:
+        times: { type: integer }
+        position: { type: [integer, "null"] }
+        rider: { $ref: "#/components/schemas/SportsdataRiderMini" }
+
+    SportsdataSprintWinsRow:
+      type: object
+      properties:
+        full_name: { type: string }
+        position: { type: [integer, "null"] }
+        quantity: { type: integer }
+        rider: { $ref: "#/components/schemas/SportsdataRiderMini" }
+
+    SportsdataEventResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        shortname: { type: string }
+        date_start: { type: [string, "null"] }
+        date_end: { type: [string, "null"] }
+        type: { type: [string, "null"] }
+        kind: { type: [string, "null"] }
+        status: { type: [string, "null"] }
+        additional_name: { type: [string, "null"] }
+        sequence: { type: [integer, "null"] }
+        url: { type: [string, "null"] }
+        hashtag: { type: [string, "null"] }
+        season: { type: [integer, "null"] }
+        circuit:
+          type: [object, "null"]
+          properties:
+            name: { type: string }
+            country: { type: [string, "null"] }
+            iso_code: { type: [string, "null"] }
+            region: { type: [string, "null"] }
+            length: { $ref: "#/components/schemas/MeasurementUnits" }
+            width: { $ref: "#/components/schemas/MeasurementUnits" }
+            longest_straight: { $ref: "#/components/schemas/MeasurementUnits" }
+            left_corners: { type: [integer, "null"] }
+            right_corners: { type: [integer, "null"] }
+            asset: { type: [string, "null"], format: uri }
+        assets:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/MediaAsset" }
+
+    SportsdataGridResponse:
+      type: object
+      properties:
+        grid:
+          type: array
+          items:
+            type: object
+            properties:
+              rider: { $ref: "#/components/schemas/SportsdataRiderMini" }
+              team_name: { type: [string, "null"] }
+              position: { type: [integer, "null"] }
+              time: { type: [string, "null"] }
+        penalty:
+          type: [array, object, "null"]
+
+    SportsdataEventTimelineRow:
+      type: object
+      properties:
+        session: { type: string }
+        status: { type: [string, "null"] }
+        date: { type: [string, "null"] }
+        category: { type: [string, "null"] }
+        time: { type: [string, "null"] }
+        position: { type: [integer, "null"] }
+        rider: { $ref: "#/components/schemas/SportsdataRiderMini" }

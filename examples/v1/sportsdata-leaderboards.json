@@ -1,0 +1,102 @@
+{
+  "_note": "Synthetic illustration of the four distinct leaderboard row shapes returned by /motogp/v1/sportsdata-gateway/riders/pulse/...",
+  "statistics_gp_wins": [
+    {
+      "times": 8,
+      "position": 1,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000002001",
+        "name": "Alex",
+        "surname": "Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "flag": "https://photos.motogp.com/countries/flags/iso2/ES.svg"
+        },
+        "career": {
+          "number": 99,
+          "pictures": {
+            "profile": {
+              "main": "https://resources.motogp.pulselive.com/photo-resources/example/rider-99.png",
+              "secondary": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "podiums_poles_fastest_laps": [
+    {
+      "times": 14,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000002001",
+        "name": "Alex",
+        "surname": "Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "flag": "https://photos.motogp.com/countries/flags/iso2/ES.svg"
+        },
+        "career": {
+          "number": 99,
+          "pictures": {
+            "profile": {
+              "main": "https://resources.motogp.pulselive.com/photo-resources/example/rider-99.png",
+              "secondary": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "sprint_wins": [
+    {
+      "full_name": "Alex Example",
+      "position": 1,
+      "quantity": 6,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000002001",
+        "name": "Alex",
+        "surname": "Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "flag": "https://photos.motogp.com/countries/flags/iso2/ES.svg"
+        },
+        "career": {
+          "number": 99,
+          "pictures": {
+            "profile": {
+              "main": "https://resources.motogp.pulselive.com/photo-resources/example/rider-99.png",
+              "secondary": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "statistics_world_champions": [
+    {
+      "quantity": 7,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000002001",
+        "name": "Alex",
+        "surname": "Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "flag": "https://photos.motogp.com/countries/flags/iso2/ES.svg"
+        },
+        "career": {
+          "number": 99,
+          "pictures": {
+            "profile": {
+              "main": "https://resources.motogp.pulselive.com/photo-resources/example/rider-99.png",
+              "secondary": null
+            }
+          }
+        }
+      }
+    }
+  ]
+}

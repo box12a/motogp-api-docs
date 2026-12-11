@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
   title: MotoGP Pulselive API (v2) — Unofficial Specification
-  version: 2.0.0-unofficial
+  version: 2.1.0-unofficial
   description: >
     Unofficial OpenAPI 3.1 specification for the public read-only MotoGP Pulselive v2 endpoints
-    (verified live on 2026-12-11). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
+    (verified live on 2026-12-11). Schemas are fully typed yet forward-compatible (open to
+    additional upstream properties). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
   license:
     name: MIT OR Apache-2.0
 servers:
+  - url: https://api.pulselive.motogp.com/motogp/v2
+    description: Production MotoGP Pulselive API v2 (primary hostname used by www.motogp.com)
   - url: https://api.motogp.pulselive.com/motogp/v2
-    description: Production MotoGP Pulselive API v2
+    description: Production MotoGP Pulselive API v2 (equivalent mirror/legacy hostname)
 tags:
   - name: Results
     description: Championship standings, session classifications, BMW M Award, and event entry lists.
@@ -23,7 +26,10 @@ paths:
       description: >
         Replaces the deprecated `/motogp/v1/results/standings` (which now returns HTTP 410 Gone).
         Returns official FIM Rider, Constructor, or Team standings for a given category, optionally
-        scoped to a specific season, event, or session snapshot.
+        scoped to a specific season or Grand Prix event snapshot.
+        Note: `independent-rider`, `best-independent-rider`, `independent-team`, and
+        `best-independent-team` are accepted with `200 OK` but currently return payloads identical
+        to `rider` and `team` respectively.
       parameters:
         - name: category
           in: query
@@ -36,7 +42,9 @@ paths:
         - name: type
           in: query
           required: true
-          description: Classification type to populate in `classification`.
+          description: >
+            Classification type to populate in `classification`. The four `independent*` values are
+            accepted (`200 OK`) but currently return the same payload as `rider` or `team`.
           schema:
             type: string
             enum:
@@ -46,6 +54,7 @@ paths:
               - independent-rider
               - independent-team
               - best-independent-rider
+              - best-independent-team
           example: rider
         - name: season
           in: query
@@ -58,14 +67,16 @@ paths:
         - name: event
           in: query
           required: false
-          description: Optional Results Event UUID to retrieve point-in-time standings after that Grand Prix.
+          description: Optional Results Event UUID to retrieve point-in-time standings after that Grand Prix (verified active filter).
           schema:
             type: string
             format: uuid
         - name: session
           in: query
           required: false
-          description: Optional Results Session UUID to retrieve point-in-time standings after that session.
+          description: >
+            Optional Results Session UUID. Accepted without error, though live probing against Sprint
+            sessions currently still returns the final Race standings (observed no-op).
           schema:
             type: string
             format: uuid
@@ -96,6 +107,8 @@ paths:
       summary: Session Classification Results
       description: >
         v2 replacement for `GET /motogp/v1/results/session/{sessionUuid}/classification`.
+        Returns polymorphic classification rows depending on session type: Race/Sprint (`RAC`/`SPR`),
+        Practice/Qualifying (`FP1`/`PR`/`Q1`/`Q2`/`WUP`), or Official Test (`TEST`).
       parameters:
         - name: session
           in: query
@@ -108,20 +121,23 @@ paths:
         - name: seasonYear
           in: query
           required: false
-          description: Championship season year (e.g. `2026`).
+          description: Optional championship season year (e.g. `2026`). Accepted as a no-op; omitting it returns identical data.
           schema:
             type: integer
           example: 2026
         - name: test
           in: query
           required: false
-          description: Whether the session belongs to an official pre/post-season test.
+          description: >
+            Whether the session belongs to an official pre/post-season test. Sent by `www.motogp.com`
+            (`true` for tests, `false` for Grands Prix), though live probing returns identical data
+            when omitted or toggled.
           schema:
             type: boolean
             default: false
       responses:
         "200":
-          description: Session classification rows, records, and official PDF links.
+          description: Session classification rows, official flag, session summary, records, and PDF report map.
           content:
             application/json:
               schema:
@@ -151,13 +167,19 @@ paths:
           example: 2026
       responses:
         "200":
-          description: BMW M Award rider qualifying standings.
+          description: BMW M Award rider qualifying standings and official PDF report link.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/BmwAwardV2Response"
         "400":
           description: Missing required `season_year` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: No qualifying events counted yet for the requested season year (`event_not_found`).
           content:
             application/json:
               schema:
@@ -170,7 +192,8 @@ paths:
       summary: Official Event Entry List
       description: >
         Returns the official entry list for a specific event and category, including wildcard,
-        replacement, rookie, and independent rider flags.
+        replacement, rookie, and independent rider flags, plus the official Entry PDF link.
+        Replaces the legacy v1 route (`/v1/results/event/{id}/entry`, now blocked with HTTP 424).
       parameters:
         - name: eventId
           in: query
@@ -190,7 +213,7 @@ paths:
           example: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
       responses:
         "200":
-          description: Official entry list for the event and category.
+          description: Official entry list and PDF link for the event and category.
           content:
             application/json:
               schema:
@@ -224,6 +247,65 @@ components:
         name:
           type: [string, "null"]
         region_iso:
+          type: [string, "null"]
+
+    SeasonRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        year:
+          type: integer
+        current:
+          type: boolean
+        active:
+          type: [boolean, "null"]
+
+    CategoryRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        legacy_id:
+          type: [integer, "null"]
+
+    SessionSummaryRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          description: Session type code (e.g. `RAC`, `SPR`, `Q1`, `Q2`, `FP`, `PR`, `WUP`, `TEST`).
+        number:
+          type: [integer, "null"]
+        date:
+          type: [string, "null"]
+          description: Local circuit timestamp (often carries a misleading `+00:00` suffix).
+        status:
+          type: [string, "null"]
+          description: Session publication status (e.g. `OFFICIAL`, `PROVISIONAL`).
+
+    CircuitRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        legacy_id:
+          type: [integer, "null"]
+        place:
+          type: [string, "null"]
+        nation:
+          type: [string, "null"]
+        events_id:
           type: [string, "null"]
 
     ConstructorRef:
@@ -279,7 +361,9 @@ components:
         country:
           $ref: "#/components/schemas/CountryRef"
         circuit:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/CircuitRef"
+            - type: "null"
 
     WorldStandingsResponse:
       type: object
@@ -306,6 +390,7 @@ components:
             pdf:
               type: [string, "null"]
               format: uri
+              description: Official PDF standings report (`null` for older historical seasons such as 1995).
             xml:
               type: [string, "null"]
               format: uri
@@ -328,9 +413,10 @@ components:
           type: [string, "null"]
         session:
           type: [string, "null"]
+          description: Last counted race session code (e.g. `RAC`, or `RAC2` in MotoE double-header seasons).
         points:
           type: number
-          description: Can be fractional (e.g. `302.5` in Moto2).
+          description: Can be fractional (e.g. `302.5` in Moto2 after half-point races).
         pointsFromFirst:
           type: [number, "null"]
         pointsFromPrevious:
@@ -343,6 +429,7 @@ components:
           type: [object, "null"]
           additionalProperties:
             type: [integer, "null"]
+          description: Map of recent Grand Prix short codes (e.g. `VAL`, `POR`, `QAT`) to finishing position or `null`.
         sprint_wins:
           type: [integer, "null"]
         sprint_podiums:
@@ -369,11 +456,17 @@ components:
         points:
           type: number
         season:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/SeasonRef"
+            - type: "null"
         category:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/CategoryRef"
+            - type: "null"
         session:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/SessionSummaryRef"
+            - type: "null"
         event:
           $ref: "#/components/schemas/EventSummaryRef"
 
@@ -392,59 +485,230 @@ components:
         points:
           type: number
         season:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/SeasonRef"
+            - type: "null"
         category:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/CategoryRef"
+            - type: "null"
         session:
-          type: [object, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/SessionSummaryRef"
+            - type: "null"
         event:
           $ref: "#/components/schemas/EventSummaryRef"
 
+    BestLap:
+      type: object
+      properties:
+        number:
+          type: [integer, "null"]
+        time:
+          type: [string, "null"]
+
+    RaceGap:
+      type: object
+      description: Gap structure emitted for Race (`RAC`) and Sprint (`SPR`) sessions.
+      properties:
+        first:
+          type: [string, "null"]
+        lap:
+          type: [string, "null"]
+
+    PracticeGap:
+      type: object
+      description: Gap structure emitted for Practice, Qualifying, Warm-Up, and Official Test sessions.
+      properties:
+        first:
+          type: [string, "null"]
+        prev:
+          type: [string, "null"]
+
+    RaceClassificationRow:
+      type: object
+      description: Classification row shape for Race (`RAC`) and Sprint (`SPR`) sessions.
+      properties:
+        id:
+          type: string
+        position:
+          type: [integer, "null"]
+        rider:
+          $ref: "#/components/schemas/RiderRef"
+        constructor:
+          $ref: "#/components/schemas/ConstructorRef"
+        team_name:
+          type: [string, "null"]
+        average_speed:
+          type: [number, "null"]
+        gap:
+          oneOf:
+            - $ref: "#/components/schemas/RaceGap"
+            - type: "null"
+        total_laps:
+          type: [integer, "null"]
+        time:
+          type: [string, "null"]
+        points:
+          type: [number, "null"]
+        status:
+          type: [string, "null"]
+          description: Internal classification status (`INSTND`, `OUTSTND`, `NOTFINISHFIRST`, etc.).
+
+    PracticeQualifyingClassificationRow:
+      type: object
+      description: Classification row shape for Practice (`FP1`, `FP2`, `PR`, `WUP`) and Qualifying (`Q1`, `Q2`) sessions.
+      properties:
+        id:
+          type: string
+        position:
+          type: [integer, "null"]
+        rider:
+          $ref: "#/components/schemas/RiderRef"
+        constructor:
+          $ref: "#/components/schemas/ConstructorRef"
+        team_name:
+          type: [string, "null"]
+        best_lap:
+          oneOf:
+            - $ref: "#/components/schemas/BestLap"
+            - type: "null"
+        total_laps:
+          type: [integer, "null"]
+        top_speed:
+          type: [number, "null"]
+        gap:
+          oneOf:
+            - $ref: "#/components/schemas/PracticeGap"
+            - type: "null"
+        status:
+          type: [string, "null"]
+
+    TestClassificationRow:
+      type: object
+      description: Classification row shape for official pre/post-season Test sessions (`TEST`). Note absence of `status`, `best_lap`, and `points`.
+      properties:
+        id:
+          type: string
+        position:
+          type: [integer, "null"]
+        rider:
+          $ref: "#/components/schemas/RiderRef"
+        constructor:
+          $ref: "#/components/schemas/ConstructorRef"
+        team_name:
+          type: [string, "null"]
+        fastest_lap:
+          type: [string, "null"]
+          description: Fastest lap time string (empty string `""` for riders with no timed lap).
+        gap:
+          oneOf:
+            - $ref: "#/components/schemas/PracticeGap"
+            - type: "null"
+        laps:
+          type: [integer, "null"]
+          description: Lap number on which `fastest_lap` was set.
+        total_laps:
+          type: [integer, "null"]
+
+    SessionRecord:
+      type: object
+      description: Circuit/session record item returned in `ClassificationsResponse.records`. Uses camelCase keys (`bestLap`, `isNewRecord`) and string `speed`.
+      properties:
+        type:
+          type: string
+          description: Record category (e.g. `bestLap`, `poleLap`, `raceLap`, `topSpeed`).
+        rider:
+          $ref: "#/components/schemas/RiderRef"
+        bestLap:
+          oneOf:
+            - $ref: "#/components/schemas/BestLap"
+            - type: "null"
+        speed:
+          type: [string, "null"]
+          description: Emitted as a string (e.g. `"160.1"`), not a JSON number.
+        year:
+          type: [integer, "null"]
+        isNewRecord:
+          type: boolean
+
+    ClassificationFilesMap:
+      type: object
+      description: Map of official PDF report URLs for the session (keys vary by session type).
+      properties:
+        classification:
+          type: [string, "null"]
+          format: uri
+        analysis:
+          type: [string, "null"]
+          format: uri
+        average_speed:
+          type: [string, "null"]
+          format: uri
+        fast_lap_sequence:
+          type: [string, "null"]
+          format: uri
+        lap_chart:
+          type: [string, "null"]
+          format: uri
+        analysis_by_lap:
+          type: [string, "null"]
+          format: uri
+        fast_lap_rider:
+          type: [string, "null"]
+          format: uri
+        grid:
+          type: [string, "null"]
+          format: uri
+        session:
+          type: [string, "null"]
+          format: uri
+        world_standing:
+          type: [string, "null"]
+          format: uri
+        best_partial_time:
+          type: [string, "null"]
+          format: uri
+        maximum_speed:
+          type: [string, "null"]
+          format: uri
+        combined_classification:
+          type: [string, "null"]
+          format: uri
+      additionalProperties:
+        type: [string, "null"]
+
     ClassificationsResponse:
       type: object
+      required: [classification]
       properties:
         classification:
           type: array
           items:
-            type: object
-            properties:
-              id:
-                type: string
-              position:
-                type: [integer, "null"]
-              rider:
-                $ref: "#/components/schemas/RiderRef"
-              constructor:
-                $ref: "#/components/schemas/ConstructorRef"
-              team_name:
-                type: [string, "null"]
-              average_speed:
-                type: [number, "null"]
-              top_speed:
-                type: [number, "null"]
-              total_laps:
-                type: [integer, "null"]
-              time:
-                type: [string, "null"]
-              fastest_lap:
-                type: [string, "null"]
-              best_lap:
-                type: [object, "null"]
-              gap:
-                type: [object, "null"]
-              points:
-                type: [number, "null"]
-              status:
-                type: [string, "null"]
-        file:
-          type: [string, "null"]
+            oneOf:
+              - $ref: "#/components/schemas/RaceClassificationRow"
+              - $ref: "#/components/schemas/PracticeQualifyingClassificationRow"
+              - $ref: "#/components/schemas/TestClassificationRow"
+        official:
+          type: [boolean, "null"]
         files:
-          type: [object, array, "null"]
+          oneOf:
+            - $ref: "#/components/schemas/ClassificationFilesMap"
+            - type: array
+              maxItems: 0
+            - type: "null"
+        session:
+          oneOf:
+            - $ref: "#/components/schemas/SessionSummaryRef"
+            - type: "null"
         records:
           type: [array, "null"]
+          items:
+            $ref: "#/components/schemas/SessionRecord"
 
     BmwAwardV2Response:
       type: object
+      required: [classification]
       properties:
         classification:
           type: array
@@ -467,9 +731,14 @@ components:
                 type: number
               event:
                 $ref: "#/components/schemas/EventSummaryRef"
+        file:
+          type: [string, "null"]
+          format: uri
+          description: Official BMW M Award PDF report URL.
 
     EntriesResponse:
       type: object
+      required: [entry]
       properties:
         entry:
           type: array
@@ -490,10 +759,15 @@ components:
               wildcard:
                 type: [boolean, "null"]
               replacement:
-                type: [boolean, string, "null"]
+                type: [integer, "null"]
+                description: Racing number of the replaced rider (e.g. `63`, `12`, `7`), or `null` if not a replacement rider.
               replaced:
                 type: [boolean, "null"]
               rookieOfTheYear:
                 type: [boolean, "null"]
               independentTeamRider:
                 type: [boolean, "null"]
+        file:
+          type: [string, "null"]
+          format: uri
+          description: Official Entry List PDF report URL.
