@@ -8,7 +8,8 @@ info:
     (verified live on 2026-12-11). Schemas are fully typed yet forward-compatible (open to
     additional upstream properties). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
   license:
-    name: MIT OR Apache-2.0
+    name: MIT
+    identifier: MIT
 servers:
   - url: https://api.pulselive.motogp.com/motogp/v1
     description: Production MotoGP Pulselive API v1 (primary hostname used by www.motogp.com)
