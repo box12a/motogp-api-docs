@@ -10,7 +10,7 @@
 - **Human-readable Markdown guides**: `docs/v2-endpoints.md`, `docs/v1-endpoints.md`, `docs/migration-v1-to-v2.md`, `docs/quirks-and-gotchas.md`
 - **Anonymized, schema-faithful JSON examples**: `examples/v2/` and `examples/v1/`
 - **Polite zero-dependency drift-check tool**: `scripts/check_api.py` (Python 3 stdlib only)
-- **License**: Dual-licensed `MIT OR Apache-2.0`.
+- **License**: `MIT` (`LICENSE`).
 
 ---
 

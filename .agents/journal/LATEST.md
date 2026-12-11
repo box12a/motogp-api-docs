@@ -13,6 +13,29 @@
 
 ---
 
+## [2026-12#003] Switch repository license from dual MIT/Apache-2.0 to MIT and harden legal scope note
+
+- **Timestamp (UTC)**: 2026-12-11T17:10:00Z
+- **Agent**: `Antigravity`
+- **Branch**: `chore/switch-license-to-mit`
+- **Scope**: `docs`
+- **Commit**: Linked via `Journal-Ref: 2026-12#003`
+
+### Summary
+Switched repository licensing from dual `MIT OR Apache-2.0` to single `MIT` (`LICENSE`), added an explicit MIT scope clarification in `README.md`, updated OpenAPI 3.1 `info.license` (`identifier: MIT`), and replaced remaining `VAL` sample URLs in `examples/v2/world-standings-*.json` with synthetic `EXP` paths.
+
+### Files Changed
+- `[NEW]` `LICENSE` · `[DEL]` `LICENSE-MIT`, `LICENSE-APACHE`
+- `[MOD]` `README.md`, `AGENTS.md`, `openapi/{motogp-v1.yaml,motogp-v2.yaml}`, `examples/v2/world-standings-{rider,constructor,team}.json`, `.agents/journal/{2026-12.md,LATEST.md}`
+
+### Verification
+- `py_compile`, OpenAPI YAML parse, 16 JSON examples parse -> PASS
+
+### Known Issues & Follow-ups
+- None.
+
+---
+
 ## [2026-12#002] Complete v1/v2 live API audit, full OpenAPI 3.1 schemas, parameter fixes, and check_api.py schema assertions
 
 - **Timestamp (UTC)**: 2026-12-11T16:55:00Z

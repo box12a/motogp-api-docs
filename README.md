@@ -5,7 +5,7 @@
 > **Status**: Verified live on **2026-12-11** directly against production responses and public `www.motogp.com` XHR requests.
 
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1.0-6BA539?logo=openapiinitiative&logoColor=white)](openapi/motogp-v2.yaml)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
 
@@ -105,9 +105,6 @@ python3 scripts/check_api.py --json
 
 ## License
 
-Dual-licensed under either of:
+Licensed under the [MIT License](LICENSE).
 
-- [MIT License](LICENSE-MIT)
-- [Apache License, Version 2.0](LICENSE-APACHE)
-
-at your option.
+> The MIT License applies solely to this repository's original documentation, OpenAPI specifications, synthetic examples, and utility scripts — it grants no rights over any MotoGP™, Dorna Sports, S.L., or Pulselive APIs, data, media, or trademarks.
