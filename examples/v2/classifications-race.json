@@ -1,0 +1,206 @@
+{
+  "classification": [
+    {
+      "id": "40fdc660-a0f8-47e4-b94d-3006fe3e3601",
+      "position": 1,
+      "rider": {
+        "id": "58448742-f520-466a-a1a1-bf3286cce9c3",
+        "full_name": "Raul Fernandez",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 8269,
+        "riders_id": "eec1f7dc-b115-44f6-82aa-73130e5c92cf",
+        "number": 25,
+        "riders_api_uuid": "eec1f7dc-b115-44f6-82aa-73130e5c92cf"
+      },
+      "constructor": {
+        "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+        "name": "Aprilia",
+        "legacy_id": 7
+      },
+      "team_name": "SuperFile Trackhouse MotoGP Team",
+      "average_speed": 159,
+      "gap": {
+        "first": "0.000",
+        "lap": "0"
+      },
+      "total_laps": 27,
+      "time": "40:46.900",
+      "points": 25,
+      "status": "INSTND"
+    },
+    {
+      "id": "f99bc382-d517-4f78-82a3-86de81431aa3",
+      "position": 2,
+      "rider": {
+        "id": "f55b433d-38b8-4d1d-bb3a-a709c82a0260",
+        "full_name": "Marc Marquez",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 7444,
+        "riders_id": "23e50438-a657-4fb0-a190-3262b5472f29",
+        "number": 93,
+        "riders_api_uuid": "23e50438-a657-4fb0-a190-3262b5472f29"
+      },
+      "constructor": {
+        "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+        "name": "Ducati",
+        "legacy_id": 110
+      },
+      "team_name": "Ducati Lenovo Team",
+      "average_speed": 158.9,
+      "gap": {
+        "first": "2.200",
+        "lap": "0"
+      },
+      "total_laps": 27,
+      "time": "40:49.100",
+      "points": 20,
+      "status": "INSTND"
+    },
+    {
+      "id": "819f1793-b547-425f-8649-3dbf1881d7c9",
+      "position": 3,
+      "rider": {
+        "id": "a6108385-dd4c-490d-b02e-542ed0275f79",
+        "full_name": "Pedro Acosta",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 8658,
+        "riders_id": "ea39a0af-95d3-4a37-81a7-f332efdb9216",
+        "number": 37,
+        "riders_api_uuid": "ea39a0af-95d3-4a37-81a7-f332efdb9216"
+      },
+      "constructor": {
+        "id": "be77c017-cc37-41eb-aa09-2977f1789b0f",
+        "name": "KTM",
+        "legacy_id": 298
+      },
+      "team_name": "Red Bull KTM Factory Racing",
+      "average_speed": 158.9,
+      "gap": {
+        "first": "2.418",
+        "lap": "0"
+      },
+      "total_laps": 27,
+      "time": "40:49.318",
+      "points": 16,
+      "status": "INSTND"
+    }
+  ],
+  "official": true,
+  "files": {
+    "classification": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/Classification.pdf",
+    "analysis": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/Analysis.pdf",
+    "average_speed": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/AverageSpeed.pdf",
+    "fast_lap_sequence": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/FastLapSequence.pdf",
+    "lap_chart": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/LapChart.pdf",
+    "analysis_by_lap": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/analysisbylap.pdf",
+    "fast_lap_rider": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/FastLapRider.pdf",
+    "grid": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/Grid.pdf",
+    "session": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/Session.pdf",
+    "world_standing": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/worldstanding.pdf"
+  },
+  "session": {
+    "id": "64959be5-20eb-4477-8a6d-ae6cad3463f8",
+    "type": "RAC",
+    "number": null,
+    "date": "2026-11-29T14:00:00+00:00",
+    "status": "FINISHED"
+  },
+  "records": [
+    {
+      "type": "fastestLap",
+      "rider": {
+        "id": "58448742-f520-466a-a1a1-bf3286cce9c3",
+        "full_name": "Raul Fernandez",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 8269,
+        "riders_id": "eec1f7dc-b115-44f6-82aa-73130e5c92cf"
+      },
+      "bestLap": {
+        "number": 3,
+        "time": "01:29.458"
+      },
+      "speed": "161.1",
+      "year": null,
+      "isNewRecord": true
+    },
+    {
+      "type": "bestLap",
+      "rider": {
+        "id": "58448742-f520-466a-a1a1-bf3286cce9c3",
+        "full_name": "Raul Fernandez",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 8269,
+        "riders_id": "eec1f7dc-b115-44f6-82aa-73130e5c92cf"
+      },
+      "bestLap": {
+        "number": null,
+        "time": "01:29.976"
+      },
+      "speed": "160.2",
+      "year": 2025,
+      "isNewRecord": false
+    },
+    {
+      "type": "recordLap",
+      "rider": {
+        "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
+        "full_name": "Marco Bezzecchi",
+        "country": {
+          "iso": "IT",
+          "name": "Italy",
+          "region_iso": ""
+        },
+        "legacy_id": 8688,
+        "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
+      },
+      "bestLap": {
+        "number": null,
+        "time": "01:27.844"
+      },
+      "speed": "164.1",
+      "year": 2026,
+      "isNewRecord": false
+    },
+    {
+      "type": "poleLap",
+      "rider": {
+        "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
+        "full_name": "Marco Bezzecchi",
+        "country": {
+          "iso": "IT",
+          "name": "Italy",
+          "region_iso": ""
+        },
+        "legacy_id": 8688,
+        "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
+      },
+      "bestLap": {
+        "number": null,
+        "time": "01:27.844"
+      },
+      "speed": "164.1",
+      "year": null,
+      "isNewRecord": false
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+openapi: 3.1.0
+info:
+  title: MotoGP Pulselive API (v1) — Unofficial Specification
+  version: 1.0.0-unofficial
+  description: >
+    Unofficial OpenAPI 3.1 specification for the public read-only MotoGP Pulselive v1 endpoints
+    covering Results, Broadcast/Rosters, Sessions, Timing Gateway, and Sportsdata Gateway
+    (verified live on 2026-12-11). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
+  license:
+    name: MIT OR Apache-2.0
+servers:
+  - url: https://api.motogp.pulselive.com/motogp/v1
+    description: Production MotoGP Pulselive API v1
+tags:
+  - name: Results
+  - name: Broadcast
+  - name: Timing Gateway
+  - name: Sportsdata Gateway
+
+paths:
+  /results/seasons:
+    get:
+      tags: [Results]
+      operationId: listSeasons
+      summary: List all championship seasons
+      responses:
+        "200":
+          description: Array of championship seasons (1949–present).
+
+  /results/categories:
+    get:
+      tags: [Results]
+      operationId: listResultsCategories
+      summary: List categories for a season or event
+      parameters:
+        - name: seasonUuid
+          in: query
+          schema: { type: string, format: uuid }
+        - name: eventUuid
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Array of Results API categories (`id`, `name`, `legacy_id`).
+
+  /results/events:
+    get:
+      tags: [Results]
+      operationId: listResultsEvents
+      summary: List Grands Prix and official tests for a season
+      parameters:
+        - name: seasonUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: isFinished
+          in: query
+          required: false
+          description: Optional; omit to avoid missing ongoing (`CURRENT`) events.
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Array of season events.
+
+  /results/sessions:
+    get:
+      tags: [Results]
+      operationId: listEventSessions
+      summary: List sessions for an event and category
+      parameters:
+        - name: eventUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Array of session summaries with track weather conditions and PDF links.
+
+  /results/session/{sessionUuid}/classification:
+    get:
+      tags: [Results]
+      operationId: getSessionClassificationV1
+      summary: Session classification (v1; v2 available at `/v2/results/classifications`)
+      parameters:
+        - name: sessionUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: test
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Session classification, records, and PDF reports.
+
+  /results/event/{eventUuid}/category/{categoryUuid}/grid:
+    get:
+      tags: [Results]
+      operationId: getEventGrid
+      summary: Starting grid for an event and category
+      parameters:
+        - name: eventUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Ordered starting grid positions.
+
+  /results/event/{eventUuid}/category/{categoryUuid}/files:
+    get:
+      tags: [Results]
+      operationId: getEventCategoryFiles
+      summary: Official PDF report links for an event and category
+      parameters:
+        - name: eventUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Map of official event/category PDF URLs.
+
+  /results/standings:
+    get:
+      tags: [Results]
+      deprecated: true
+      operationId: getStandingsV1Deprecated
+      summary: "[DEPRECATED — 410 Gone] World Standings (use `/motogp/v2/results/world-standings`)"
+      parameters:
+        - name: seasonUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "410":
+          description: Permanently retired; response directs clients to `/motogp/v2/results/world-standings`.
+
+  /results/standings/bmwaward:
+    get:
+      tags: [Results]
+      operationId: getBmwAwardV1
+      summary: BMW M Award qualifying standings (v1; v2 available at `/v2/results/bmw-award`)
+      parameters:
+        - name: seasonUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: BMW M Award qualifying standings.
+
+  /results/standings/files:
+    get:
+      tags: [Results]
+      operationId: getStandingsFiles
+      summary: Official championship standings PDF links
+      parameters:
+        - name: seasonUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Official PDF URLs for riders, rookie, independent, constructors, and teams standings.
+
+  /results/circuit/{circuitUuid}/records:
+    get:
+      tags: [Results]
+      operationId: getCircuitRecords
+      summary: All-time circuit lap and top-speed records per class
+      parameters:
+        - name: circuitUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Circuit record map keyed by class name (`MotoGP™`, `Moto2™`, `Moto3™`).
+
+  /results/riders-placement:
+    get:
+      tags: [Results]
+      operationId: getCircuitRiderWins
+      summary: Riders with the most wins/placements at a circuit
+      parameters:
+        - name: circuitUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryName
+          in: query
+          required: true
+          schema: { type: string }
+          example: MotoGP
+      responses:
+        "200":
+          description: Ranked list of riders by wins at the circuit.
+
+  /results/riders-poles:
+    get:
+      tags: [Results]
+      operationId: getCircuitRiderPoles
+      summary: Riders with the most pole positions at a circuit
+      parameters:
+        - name: circuitUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: categoryName
+          in: query
+          required: true
+          schema: { type: string }
+          example: MotoGP
+      responses:
+        "200":
+          description: Ranked list of riders by pole positions at the circuit.
+
+  /categories:
+    get:
+      tags: [Broadcast]
+      operationId: listBroadcastCategories
+      summary: List Broadcast API categories (distinct UUIDs from Results API)
+      parameters:
+        - name: seasonYear
+          in: query
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Array of Broadcast categories (`id`, `name`, `legacy_id`).
+
+  /events:
+    get:
+      tags: [Broadcast]
+      operationId: listBroadcastEvents
+      summary: List Broadcast-enriched events with circuit assets and timezone schedules
+      parameters:
+        - name: seasonYear
+          in: query
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Array of Broadcast events.
+
+  /events/{eventUuid}:
+    get:
+      tags: [Broadcast]
+      operationId: getBroadcastEvent
+      summary: Single Broadcast event detail (use `toad_api_uuid` from Results)
+      parameters:
+        - name: eventUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detailed event object with broadcasts schedule and circuit metadata.
+
+  /riders:
+    get:
+      tags: [Broadcast]
+      operationId: listRiders
+      summary: List riders with portraits, flags, and official team colors
+      parameters:
+        - name: seasonYear
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Array of rider profiles.
+
+  /riders/{riderUuid}:
+    get:
+      tags: [Broadcast]
+      operationId: getRiderDetail
+      summary: Single rider detail with full career history
+      parameters:
+        - name: riderUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Rider profile with `career[]`.
+
+  /riders/{riderLegacyId}/stats:
+    get:
+      tags: [Broadcast]
+      operationId: getRiderCareerMilestones
+      summary: Rider career milestones keyed by integer `legacy_id`
+      parameters:
+        - name: riderLegacyId
+          in: path
+          required: true
+          schema: { type: integer }
+          example: 7444
+      responses:
+        "200":
+          description: First GP, first win, first pole, and milestone events per class.
+
+  /riders/{riderLegacyId}/statistics:
+    get:
+      tags: [Broadcast]
+      operationId: getRiderSeasonStatistics
+      summary: Season-by-season rider statistics keyed by integer `legacy_id`
+      parameters:
+        - name: riderLegacyId
+          in: path
+          required: true
+          schema: { type: integer }
+          example: 7444
+      responses:
+        "200":
+          description: Array of per-season starts, wins, podiums, poles, points, and final rank.
+
+  /teams:
+    get:
+      tags: [Broadcast]
+      operationId: listTeams
+      summary: List teams for a Broadcast category UUID and season year
+      parameters:
+        - name: categoryUuid
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+          example: 737ab122-76e1-4081-bedb-334caaa18c70
+        - name: seasonYear
+          in: query
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Array of teams with official hex colors, pictures, and rider lineups.
+
+  /sessions/last:
+    get:
+      tags: [Broadcast]
+      operationId: getLastSession
+      summary: Most recent completed or active broadcast/timing session
+      parameters:
+        - name: event-type
+          in: query
+          schema: { type: string }
+        - name: broadcast-type
+          in: query
+          schema: { type: string }
+        - name: event-kind
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Last session object with embedded event and circuit info.
+
+  /sessions/next:
+    get:
+      tags: [Broadcast]
+      operationId: getNextLiveSession
+      summary: Next upcoming live broadcast session
+      parameters:
+        - name: live
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Next scheduled live session.
+        "404":
+          description: No upcoming live broadcasts scheduled (`next_broadcast_not_found`).
+
+  /timing-gateway/livetiming-lite:
+    get:
+      tags: [Timing Gateway]
+      operationId: getLiveTimingLite
+      summary: Real-time live timing feed (5s CDN cache)
+      responses:
+        "200":
+          description: Live timing `head`, `rider` map, and `event` metadata.
+
+  /timing-gateway/live-standing:
+    get:
+      tags: [Timing Gateway]
+      operationId: getLiveStanding
+      summary: Real-time projected championship standings during live sessions
+      responses:
+        "200":
+          description: Live standings head and projected classification.
+
+  /sportsdata-gateway/riders/pulse/rider/{riderUuid}:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: getSportsdataRiderInfo
+      summary: Extended rider profile with physical attributes and biography
+      parameters:
+        - name: riderUuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Extended rider profile.
+
+  /sportsdata-gateway/riders/pulse/statistics:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: getSportsdataRiderStatistics
+      summary: Season, career, and per-class rider statistics (incl. sprint wins/podiums)
+      parameters:
+        - name: rider_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: show_career
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Season and career statistics summary.
+
+  /sportsdata-gateway/riders/pulse/event-stats:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: getSportsdataRiderEventStats
+      summary: Complete GP-by-GP results history for a rider
+      parameters:
+        - name: rider_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Map of `"<year> <category>"` to event-by-event Sprint & Race results.
+
+  /sportsdata-gateway/riders/pulse/statistics/comparison:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: compareRiders
+      summary: Head-to-head statistics comparison between two riders
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: rider_id1
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: rider_id2
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Side-by-side profile and career/season stats keyed by rider UUID.
+
+  /sportsdata-gateway/riders/pulse/statistics/world-champions:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: listWorldChampions
+      summary: All-time World Champions leaderboard
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+          example: MotoGP
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100 }
+      responses:
+        "200":
+          description: Array of World Champions ordered by championship count.
+
+  /sportsdata-gateway/events/pulse/event:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: getSportsdataEvent
+      summary: Enriched event & multi-unit circuit info by season year and shortname
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: shortname
+          in: query
+          required: true
+          schema: { type: string }
+          example: VAL
+      responses:
+        "200":
+          description: Event metadata and circuit dimensions (`meters`, `kiloMeters`, `miles`, `feet`).
+
+  /sportsdata-gateway/events/pulse/grid:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: getSportsdataGrid
+      summary: Starting grid enriched with Broadcast team hex colors and flag URLs
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: shortname
+          in: query
+          required: true
+          schema: { type: string }
+        - name: category
+          in: query
+          required: true
+          schema: { type: string }
+          example: MotoGP
+      responses:
+        "200":
+          description: Enriched starting grid.
+
+  /sportsdata-gateway/events/pulse/event-timeline:
+    get:
+      tags: [Sportsdata Gateway]
+      operationId: getSportsdataEventTimeline
+      summary: Session-by-session leader timeline for a Grand Prix weekend
+      parameters:
+        - name: season
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: shortname
+          in: query
+          required: true
+          schema: { type: string }
+        - name: category
+          in: query
+          required: true
+          schema: { type: string }
+          example: MotoGP
+      responses:
+        "200":
+          description: Chronological array of sessions with P1 rider and lap time.

@@ -1,0 +1,499 @@
+openapi: 3.1.0
+info:
+  title: MotoGP Pulselive API (v2) — Unofficial Specification
+  version: 2.0.0-unofficial
+  description: >
+    Unofficial OpenAPI 3.1 specification for the public read-only MotoGP Pulselive v2 endpoints
+    (verified live on 2026-12-11). Not affiliated with Dorna Sports, S.L., MotoGP, or Pulselive.
+  license:
+    name: MIT OR Apache-2.0
+servers:
+  - url: https://api.motogp.pulselive.com/motogp/v2
+    description: Production MotoGP Pulselive API v2
+tags:
+  - name: Results
+    description: Championship standings, session classifications, BMW M Award, and event entry lists.
+
+paths:
+  /results/world-standings:
+    get:
+      tags: [Results]
+      operationId: getWorldStandings
+      summary: Official World Championship Standings (Riders, Constructors, or Teams)
+      description: >
+        Replaces the deprecated `/motogp/v1/results/standings` (which now returns HTTP 410 Gone).
+        Returns official FIM Rider, Constructor, or Team standings for a given category, optionally
+        scoped to a specific season, event, or session snapshot.
+      parameters:
+        - name: category
+          in: query
+          required: true
+          description: Results API category UUID (from `GET /motogp/v1/results/categories`).
+          schema:
+            type: string
+            format: uuid
+          example: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
+        - name: type
+          in: query
+          required: true
+          description: Classification type to populate in `classification`.
+          schema:
+            type: string
+            enum:
+              - rider
+              - constructor
+              - team
+              - independent-rider
+              - independent-team
+              - best-independent-rider
+          example: rider
+        - name: season
+          in: query
+          required: false
+          description: Season UUID (from `GET /motogp/v1/results/seasons`). Omit for latest season with standings.
+          schema:
+            type: string
+            format: uuid
+          example: e88b4e43-2209-47aa-8e83-0e0b1cedde6e
+        - name: event
+          in: query
+          required: false
+          description: Optional Results Event UUID to retrieve point-in-time standings after that Grand Prix.
+          schema:
+            type: string
+            format: uuid
+        - name: session
+          in: query
+          required: false
+          description: Optional Results Session UUID to retrieve point-in-time standings after that session.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Official World Championship standings envelope.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorldStandingsResponse"
+        "400":
+          description: Missing required parameter or invalid `type` value (`world_standing_type_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: No world standing session exists yet for the requested season/category (`session_not_found`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /results/classifications:
+    get:
+      tags: [Results]
+      operationId: getSessionClassifications
+      summary: Session Classification Results
+      description: >
+        v2 replacement for `GET /motogp/v1/results/session/{sessionUuid}/classification`.
+      parameters:
+        - name: session
+          in: query
+          required: true
+          description: Results Session UUID (from `GET /motogp/v1/results/sessions`).
+          schema:
+            type: string
+            format: uuid
+          example: 64959be5-20eb-4477-8a6d-ae6cad3463f8
+        - name: seasonYear
+          in: query
+          required: false
+          description: Championship season year (e.g. `2026`).
+          schema:
+            type: integer
+          example: 2026
+        - name: test
+          in: query
+          required: false
+          description: Whether the session belongs to an official pre/post-season test.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: Session classification rows, records, and official PDF links.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassificationsResponse"
+        "400":
+          description: Missing required parameters (`missing_parameters`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /results/bmw-award:
+    get:
+      tags: [Results]
+      operationId: getBmwAwardStandings
+      summary: BMW M Award Qualifying Standings
+      description: >
+        v2 replacement for `GET /motogp/v1/results/standings/bmwaward`, taking an integer `season_year`
+        directly instead of a season UUID.
+      parameters:
+        - name: season_year
+          in: query
+          required: true
+          description: Championship year (e.g. `2026`).
+          schema:
+            type: integer
+          example: 2026
+      responses:
+        "200":
+          description: BMW M Award rider qualifying standings.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BmwAwardV2Response"
+        "400":
+          description: Missing required `season_year` parameter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /results/entries:
+    get:
+      tags: [Results]
+      operationId: getEventEntries
+      summary: Official Event Entry List
+      description: >
+        Returns the official entry list for a specific event and category, including wildcard,
+        replacement, rookie, and independent rider flags.
+      parameters:
+        - name: eventId
+          in: query
+          required: true
+          description: Results Event UUID (from `GET /motogp/v1/results/events`).
+          schema:
+            type: string
+            format: uuid
+          example: 723031d1-27bd-4467-b59c-4cb8f7e081ab
+        - name: categoryId
+          in: query
+          required: true
+          description: Results Category UUID (from `GET /motogp/v1/results/categories`).
+          schema:
+            type: string
+            format: uuid
+          example: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
+      responses:
+        "200":
+          description: Official entry list for the event and category.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntriesResponse"
+        "400":
+          description: Missing `eventId` or `categoryId`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+components:
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: [string, "null"]
+        error_type:
+          type: [string, "null"]
+        message:
+          type: [string, "null"]
+        details:
+          type: [string, "null"]
+
+    CountryRef:
+      type: object
+      properties:
+        iso:
+          type: [string, "null"]
+        name:
+          type: [string, "null"]
+        region_iso:
+          type: [string, "null"]
+
+    ConstructorRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        legacy_id:
+          type: [integer, "null"]
+
+    RiderRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        country:
+          $ref: "#/components/schemas/CountryRef"
+        legacy_id:
+          type: [integer, "null"]
+        riders_id:
+          type: [string, "null"]
+        number:
+          type: [integer, "null"]
+        riders_api_uuid:
+          type: [string, "null"]
+          description: Broadcast/Sportsdata rider UUID (spelled `rider_api_uuid` in `/results/entries`).
+        rider_api_uuid:
+          type: [string, "null"]
+          description: Singular alias used exclusively in `/results/entries`.
+
+    EventSummaryRef:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sponsored_name:
+          type: [string, "null"]
+        short_name:
+          type: string
+        test:
+          type: boolean
+        season:
+          type: [string, "null"]
+        country:
+          $ref: "#/components/schemas/CountryRef"
+        circuit:
+          type: [object, "null"]
+
+    WorldStandingsResponse:
+      type: object
+      required: [classification]
+      properties:
+        classification:
+          type: object
+          properties:
+            rider:
+              type: [array, "null"]
+              items:
+                $ref: "#/components/schemas/WorldStandingRiderRow"
+            constructor:
+              type: [array, "null"]
+              items:
+                $ref: "#/components/schemas/WorldStandingConstructorRow"
+            team:
+              type: [array, "null"]
+              items:
+                $ref: "#/components/schemas/WorldStandingTeamRow"
+        files:
+          type: [object, "null"]
+          properties:
+            pdf:
+              type: [string, "null"]
+              format: uri
+            xml:
+              type: [string, "null"]
+              format: uri
+        official:
+          type: [boolean, "null"]
+
+    WorldStandingRiderRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        position:
+          type: [integer, "null"]
+        rider:
+          $ref: "#/components/schemas/RiderRef"
+        constructor:
+          $ref: "#/components/schemas/ConstructorRef"
+        team_name:
+          type: [string, "null"]
+        session:
+          type: [string, "null"]
+        points:
+          type: number
+          description: Can be fractional (e.g. `302.5` in Moto2).
+        pointsFromFirst:
+          type: [number, "null"]
+        pointsFromPrevious:
+          type: [number, "null"]
+        race_wins:
+          type: [integer, "null"]
+        podiums:
+          type: [integer, "null"]
+        last_positions:
+          type: [object, "null"]
+          additionalProperties:
+            type: [integer, "null"]
+        sprint_wins:
+          type: [integer, "null"]
+        sprint_podiums:
+          type: [integer, "null"]
+        sprint_last_positions:
+          type: [object, "null"]
+          additionalProperties:
+            type: [integer, "null"]
+        position_change:
+          type: [integer, "null"]
+
+    WorldStandingConstructorRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        position:
+          type: [integer, "null"]
+        ordering:
+          type: [integer, "null"]
+        constructor:
+          $ref: "#/components/schemas/ConstructorRef"
+        points:
+          type: number
+        season:
+          type: [object, "null"]
+        category:
+          type: [object, "null"]
+        session:
+          type: [object, "null"]
+        event:
+          $ref: "#/components/schemas/EventSummaryRef"
+
+    WorldStandingTeamRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        position:
+          type: [integer, "null"]
+        ordering:
+          type: [integer, "null"]
+        team:
+          type: string
+        points:
+          type: number
+        season:
+          type: [object, "null"]
+        category:
+          type: [object, "null"]
+        session:
+          type: [object, "null"]
+        event:
+          $ref: "#/components/schemas/EventSummaryRef"
+
+    ClassificationsResponse:
+      type: object
+      properties:
+        classification:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              position:
+                type: [integer, "null"]
+              rider:
+                $ref: "#/components/schemas/RiderRef"
+              constructor:
+                $ref: "#/components/schemas/ConstructorRef"
+              team_name:
+                type: [string, "null"]
+              average_speed:
+                type: [number, "null"]
+              top_speed:
+                type: [number, "null"]
+              total_laps:
+                type: [integer, "null"]
+              time:
+                type: [string, "null"]
+              fastest_lap:
+                type: [string, "null"]
+              best_lap:
+                type: [object, "null"]
+              gap:
+                type: [object, "null"]
+              points:
+                type: [number, "null"]
+              status:
+                type: [string, "null"]
+        file:
+          type: [string, "null"]
+        files:
+          type: [object, array, "null"]
+        records:
+          type: [array, "null"]
+
+    BmwAwardV2Response:
+      type: object
+      properties:
+        classification:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              position:
+                type: [integer, "null"]
+              rider:
+                $ref: "#/components/schemas/RiderRef"
+              constructor:
+                $ref: "#/components/schemas/ConstructorRef"
+              team_name:
+                type: [string, "null"]
+              countryShortName:
+                type: [string, "null"]
+              points:
+                type: number
+              event:
+                $ref: "#/components/schemas/EventSummaryRef"
+
+    EntriesResponse:
+      type: object
+      properties:
+        entry:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              number:
+                type: [integer, "null"]
+              rider:
+                $ref: "#/components/schemas/RiderRef"
+              team_name:
+                type: [string, "null"]
+              constructor:
+                $ref: "#/components/schemas/ConstructorRef"
+              wildcard:
+                type: [boolean, "null"]
+              replacement:
+                type: [boolean, string, "null"]
+              replaced:
+                type: [boolean, "null"]
+              rookieOfTheYear:
+                type: [boolean, "null"]
+              independentTeamRider:
+                type: [boolean, "null"]

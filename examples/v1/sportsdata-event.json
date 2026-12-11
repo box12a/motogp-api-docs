@@ -1,0 +1,92 @@
+{
+  "id": "6ad2859f-51c4-459e-9714-338814e7537f",
+  "name": "MOTUL GRAND PRIX OF VALENCIA",
+  "shortname": "VAL",
+  "date_start": "2026-11-27T08:00:00+01:00",
+  "date_end": "2026-11-29T20:15:00+01:00",
+  "type": "SPORT",
+  "kind": "GP",
+  "status": "FINISHED",
+  "additional_name": "VALENCIA",
+  "sequence": 22,
+  "url": "Valencia",
+  "hashtag": "#ValenciaGP",
+  "season": 2026,
+  "circuit": {
+    "name": "Circuit Ricardo Tormo",
+    "country": "Spain",
+    "iso_code": "ES",
+    "region": "VC",
+    "length": {
+      "meters": 4005.0,
+      "kiloMeters": 4.01,
+      "miles": 2.49,
+      "feet": 13139.76
+    },
+    "width": {
+      "meters": 12.0,
+      "kiloMeters": 0.01,
+      "miles": 0.01,
+      "feet": 39.37
+    },
+    "longest_straight": {
+      "meters": 876.0,
+      "kiloMeters": 0.88,
+      "miles": 0.54,
+      "feet": 2874.02
+    },
+    "left_corners": 9,
+    "right_corners": 5,
+    "asset": "https://photos.motogp.com/events-admin/7/9/795839a0-8faa-4f4e-a574-8dce32cfc560/simple/val.png"
+  },
+  "assets": [
+    {
+      "id": "2ea829f1-166f-42be-bbac-855f653ffcc7",
+      "name": "22.valencia.jpg",
+      "type": "BACKGROUND",
+      "quality": "@1x",
+      "path": "https://photos.motogp.com/2026/events/background/22.valencia.jpg",
+      "mimetype": "JPG"
+    },
+    {
+      "id": "60276753-2dde-43a5-9786-1ace4f69d13b",
+      "name": "val.svg",
+      "type": "FLAG",
+      "quality": "@1x",
+      "path": "https://photos.motogp.com/countries/flags/iso2/val.svg",
+      "mimetype": "SVG"
+    },
+    {
+      "id": "23f99f97-f2df-4e59-87ad-3346c1fefc5d",
+      "name": "val@1x.jpg",
+      "type": "TOP",
+      "quality": "@1x",
+      "path": "https://photos.motogp.com/2024/events/detail/val/val@1x.jpg",
+      "mimetype": "JPG"
+    },
+    {
+      "id": "50a7e3ca-3918-4b92-91c3-c8786c7d2358",
+      "name": "val@2x.jpg",
+      "type": "TOP",
+      "quality": "@2x",
+      "path": "https://photos.motogp.com/2024/events/detail/val/val@2x.jpg",
+      "mimetype": "JPG"
+    },
+    {
+      "id": "08131d08-d1d9-4fe6-a2fa-c220b275948f",
+      "name": "val@3x.jpg",
+      "type": "TOP",
+      "quality": "@3x",
+      "path": "https://photos.motogp.com/2024/events/detail/val/val@3x.jpg",
+      "mimetype": "JPG"
+    },
+    {
+      "id": "86341afa-b217-41e7-bd5d-5172975aef71",
+      "name": "val@4x.jpg",
+      "type": "TOP",
+      "quality": "@4x",
+      "path": "https://photos.motogp.com/2024/events/detail/val/val@4x.jpg",
+      "mimetype": "JPG"
+    }
+  ]
+}

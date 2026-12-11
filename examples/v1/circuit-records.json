@@ -1,0 +1,198 @@
+{
+  "circuit": {
+    "id": "664c40ff-8deb-4613-91cd-62c945f95e1e",
+    "name": "Circuit Ricardo Tormo",
+    "legacy_id": 77,
+    "place": "Cheste",
+    "nation": "SPA",
+    "events_id": null
+  },
+  "records": {
+    "MotoGP™": {
+      "topSpeed": {
+        "rider": {
+          "id": "e7e4c72e-952e-4f64-8e8a-a47ff590fade",
+          "full_name": "Alex Marquez",
+          "country": {
+            "iso": "ES",
+            "name": "Spain",
+            "region_iso": ""
+          },
+          "legacy_id": 8173,
+          "riders_id": "41195f0f-9817-4a4d-913e-c1fbbb351d9b",
+          "riders_api_uuid": "41195f0f-9817-4a4d-913e-c1fbbb351d9b"
+        },
+        "year": "2026",
+        "speed": "345.5",
+        "time": "",
+        "category": {
+          "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+          "name": "MotoGP™",
+          "legacy_id": 3
+        },
+        "constructor": {
+          "id": "b9d93efb-3cd0-4681-9de4-c412a866d568",
+          "name": "Ducati",
+          "legacy_id": 110
+        }
+      },
+      "fastestLap": {
+        "rider": {
+          "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
+          "full_name": "Marco Bezzecchi",
+          "country": {
+            "iso": "IT",
+            "name": "Italy",
+            "region_iso": ""
+          },
+          "legacy_id": 8688,
+          "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
+          "riders_api_uuid": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
+        },
+        "year": "2026",
+        "speed": "164.1",
+        "time": "01:27.844",
+        "category": {
+          "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+          "name": "MotoGP™",
+          "legacy_id": 3
+        },
+        "constructor": {
+          "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+          "name": "Aprilia",
+          "legacy_id": 7
+        }
+      },
+      "bestPole": {
+        "rider": {
+          "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
+          "full_name": "Marco Bezzecchi",
+          "country": {
+            "iso": "IT",
+            "name": "Italy",
+            "region_iso": ""
+          },
+          "legacy_id": 8688,
+          "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
+          "riders_api_uuid": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
+        },
+        "year": "2026",
+        "speed": "164.1",
+        "time": "01:27.844",
+        "category": {
+          "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+          "name": "MotoGP™",
+          "legacy_id": 3
+        },
+        "constructor": {
+          "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+          "name": "Aprilia",
+          "legacy_id": 7
+        }
+      },
+      "circuitRecord": {
+        "rider": {
+          "id": "58448742-f520-466a-a1a1-bf3286cce9c3",
+          "full_name": "Raul Fernandez",
+          "country": {
+            "iso": "ES",
+            "name": "Spain",
+            "region_iso": ""
+          },
+          "legacy_id": 8269,
+          "riders_id": "eec1f7dc-b115-44f6-82aa-73130e5c92cf",
+          "riders_api_uuid": "eec1f7dc-b115-44f6-82aa-73130e5c92cf"
+        },
+        "year": "2026",
+        "speed": "161.1",
+        "time": "01:29.458",
+        "category": {
+          "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+          "name": "MotoGP™",
+          "legacy_id": 3
+        },
+        "constructor": {
+          "id": "10d5e2bc-4b0b-4875-b936-3962fbb1b877",
+          "name": "Aprilia",
+          "legacy_id": 7
+        }
+      },
+      "mostWins": [
+        {
+          "times": 4,
+          "position": 1,
+          "rider": {
+            "id": "d6a82e1f-ee5b-4990-adb9-adf909f74f42",
+            "riders_id": "a8071fde-27fa-49f0-96c8-a53030fcd0dc",
+            "legacy_id": 5515,
+            "name": "Daniel Pedrosa",
+            "country_iso": "ES",
+            "riders_api_uuid": "a8071fde-27fa-49f0-96c8-a53030fcd0dc"
+          }
+        },
+        {
+          "times": 4,
+          "position": 1,
+          "rider": {
+            "id": "fe7f3311-ebb9-404b-9ab5-ea44b103991e",
+            "riders_id": "d4eaf846-05bc-4a2a-86e4-0f93c27d3234",
+            "legacy_id": 6060,
+            "name": "Jorge Lorenzo",
+            "country_iso": "ES",
+            "riders_api_uuid": "d4eaf846-05bc-4a2a-86e4-0f93c27d3234"
+          }
+        },
+        {
+          "times": 2,
+          "position": 1,
+          "rider": {
+            "id": "640859bc-3f12-44fe-949a-4eab1f48f02a",
+            "riders_id": "d6f009a8-5a57-49b1-8c68-a9c78349d500",
+            "legacy_id": 158,
+            "name": "Valentino Rossi",
+            "country_iso": "IT",
+            "riders_api_uuid": "d6f009a8-5a57-49b1-8c68-a9c78349d500"
+          }
+        }
+      ],
+      "mostPoles": [
+        {
+          "times": 4,
+          "position": null,
+          "rider": {
+            "id": "34d4b525-ba93-43a3-907b-b67d89e7b1a8",
+            "riders_id": "9d0d31fb-c7de-4f56-b2ef-ab1829c96e43",
+            "legacy_id": 5911,
+            "name": "Casey Stoner",
+            "country_iso": "AU",
+            "riders_api_uuid": "9d0d31fb-c7de-4f56-b2ef-ab1829c96e43"
+          }
+        },
+        {
+          "times": 3,
+          "position": null,
+          "rider": {
+            "id": "640859bc-3f12-44fe-949a-4eab1f48f02a",
+            "riders_id": "d6f009a8-5a57-49b1-8c68-a9c78349d500",
+            "legacy_id": 158,
+            "name": "Valentino Rossi",
+            "country_iso": "IT",
+            "riders_api_uuid": "d6f009a8-5a57-49b1-8c68-a9c78349d500"
+          }
+        },
+        {
+          "times": 2,
+          "position": null,
+          "rider": {
+            "id": "f55b433d-38b8-4d1d-bb3a-a709c82a0260",
+            "riders_id": "23e50438-a657-4fb0-a190-3262b5472f29",
+            "legacy_id": 7444,
+            "name": "Marc Marquez",
+            "country_iso": "ES",
+            "riders_api_uuid": "23e50438-a657-4fb0-a190-3262b5472f29"
+          }
+        }
+      ]
+    }
+  }
+}
