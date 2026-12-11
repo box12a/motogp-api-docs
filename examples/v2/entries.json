@@ -24,9 +24,38 @@
       },
       "wildcard": false,
       "replacement": null,
+      "replaced": true,
+      "rookieOfTheYear": false,
+      "independentTeamRider": false
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000602",
+      "number": 2,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000001002",
+        "full_name": "Sam Sample",
+        "country": {
+          "iso": "IT",
+          "name": "Italy",
+          "region_iso": ""
+        },
+        "legacy_id": 9002,
+        "riders_id": "00000000-0000-4000-8000-000000002002",
+        "number": 51,
+        "rider_api_uuid": "00000000-0000-4000-8000-000000002002"
+      },
+      "team_name": "Example Factory Team",
+      "constructor": {
+        "id": "00000000-0000-4000-8000-000000003001",
+        "name": "Example Constructor",
+        "legacy_id": 110
+      },
+      "wildcard": false,
+      "replacement": 99,
       "replaced": false,
       "rookieOfTheYear": false,
       "independentTeamRider": false
     }
-  ]
+  ],
+  "file": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Entry.pdf"
 }

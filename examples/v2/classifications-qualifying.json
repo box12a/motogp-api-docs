@@ -1,0 +1,80 @@
+{
+  "classification": [
+    {
+      "id": "00000000-0000-4000-8000-000000000411",
+      "position": 1,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000001001",
+        "full_name": "Alex Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 9001,
+        "riders_id": "00000000-0000-4000-8000-000000002001",
+        "number": 99,
+        "riders_api_uuid": "00000000-0000-4000-8000-000000002001"
+      },
+      "constructor": {
+        "id": "00000000-0000-4000-8000-000000003001",
+        "name": "Example Constructor",
+        "legacy_id": 110
+      },
+      "team_name": "Example Factory Team",
+      "best_lap": {
+        "number": 6,
+        "time": "01:28.912"
+      },
+      "total_laps": 8,
+      "top_speed": 338.5,
+      "gap": {
+        "first": "0.000",
+        "prev": "0.000"
+      },
+      "status": "INSTND"
+    }
+  ],
+  "official": true,
+  "files": {
+    "classification": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/Classification.pdf",
+    "analysis": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/Analysis.pdf",
+    "average_speed": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/AverageSpeed.pdf",
+    "fast_lap_sequence": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/FastLapSequence.pdf",
+    "grid": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/Grid.pdf",
+    "session": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/Session.pdf",
+    "best_partial_time": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/BestPartialTime.pdf",
+    "maximum_speed": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/MaximumSpeed.pdf",
+    "combined_classification": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/Q2/Combined.pdf"
+  },
+  "session": {
+    "id": "00000000-0000-4000-8000-000000005002",
+    "type": "Q",
+    "number": 2,
+    "date": "2026-11-21T11:15:00+00:00",
+    "status": "OFFICIAL"
+  },
+  "records": [
+    {
+      "type": "poleLap",
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000001001",
+        "full_name": "Alex Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 9001,
+        "riders_id": "00000000-0000-4000-8000-000000002001"
+      },
+      "bestLap": {
+        "number": 6,
+        "time": "01:28.912"
+      },
+      "speed": "162.1",
+      "year": 2026,
+      "isNewRecord": true
+    }
+  ]
+}

@@ -27,9 +27,18 @@
       "event": {
         "id": "00000000-0000-4000-8000-000000004001",
         "name": "EXAMPLE GRAND PRIX",
+        "sponsored_name": "Example Title Grand Prix",
         "short_name": "EXP",
         "test": false,
         "season": "2026",
+        "circuit": {
+          "id": "00000000-0000-4000-8000-000000006001",
+          "name": "Example International Circuit",
+          "legacy_id": 77,
+          "place": "Example City",
+          "nation": "Spain",
+          "events_id": null
+        },
         "country": {
           "iso": "ES",
           "name": "Spain",
@@ -37,5 +46,6 @@
         }
       }
     }
-  ]
+  ],
+  "file": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/BMW_Award.pdf"
 }

@@ -65,7 +65,47 @@
       "status": "OUTSTND"
     }
   ],
-  "file": "https://resources.motogp.com/files/results/2026/VAL/MotoGP/RAC/Classification.pdf",
-  "files": {},
-  "records": []
+  "official": true,
+  "files": {
+    "classification": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/Classification.pdf",
+    "analysis": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/Analysis.pdf",
+    "average_speed": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/AverageSpeed.pdf",
+    "fast_lap_sequence": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/FastLapSequence.pdf",
+    "lap_chart": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/LapChart.pdf",
+    "analysis_by_lap": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/AnalysisByLap.pdf",
+    "fast_lap_rider": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/FastLapRider.pdf",
+    "grid": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/Grid.pdf",
+    "session": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/Session.pdf",
+    "world_standing": "https://resources.motogp.com/files/results/2026/EXP/MotoGP/RAC/worldstanding.pdf"
+  },
+  "session": {
+    "id": "00000000-0000-4000-8000-000000005001",
+    "type": "RAC",
+    "number": null,
+    "date": "2026-11-22T14:00:00+00:00",
+    "status": "OFFICIAL"
+  },
+  "records": [
+    {
+      "type": "raceLap",
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000001001",
+        "full_name": "Alex Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 9001,
+        "riders_id": "00000000-0000-4000-8000-000000002001"
+      },
+      "bestLap": {
+        "number": 4,
+        "time": "01:29.850"
+      },
+      "speed": "160.4",
+      "year": 2026,
+      "isNewRecord": true
+    }
+  ]
 }

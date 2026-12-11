@@ -1,0 +1,51 @@
+{
+  "classification": [
+    {
+      "id": "00000000-0000-4000-8000-000000000421",
+      "position": 1,
+      "rider": {
+        "id": "00000000-0000-4000-8000-000000001001",
+        "full_name": "Alex Example",
+        "country": {
+          "iso": "ES",
+          "name": "Spain",
+          "region_iso": ""
+        },
+        "legacy_id": 9001,
+        "riders_id": "00000000-0000-4000-8000-000000002001",
+        "number": 99,
+        "riders_api_uuid": "00000000-0000-4000-8000-000000002001"
+      },
+      "constructor": {
+        "id": "00000000-0000-4000-8000-000000003001",
+        "name": "Example Constructor",
+        "legacy_id": 110
+      },
+      "team_name": "Example Factory Team",
+      "fastest_lap": "01:29.373",
+      "gap": {
+        "first": "0.000",
+        "prev": "0.000"
+      },
+      "laps": 43,
+      "total_laps": 52
+    }
+  ],
+  "official": true,
+  "files": {
+    "classification": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/Classification.pdf",
+    "analysis": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/Analysis.pdf",
+    "average_speed": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/AverageSpeed.pdf",
+    "fast_lap_sequence": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/FastLapSequence.pdf",
+    "session": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/Session.pdf",
+    "best_partial_time": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/BestPartialTime.pdf",
+    "maximum_speed": "https://resources.motogp.com/files/results/2026/EX1/MotoGP/FP1/MaximumSpeed.pdf"
+  },
+  "session": {
+    "id": "00000000-0000-4000-8000-000000005003",
+    "type": "FP",
+    "number": 1,
+    "date": "2026-11-24T10:00:00+00:00",
+    "status": "OFFICIAL"
+  }
+}
