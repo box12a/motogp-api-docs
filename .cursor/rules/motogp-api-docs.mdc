@@ -1,0 +1,18 @@
+---
+description: motogp-api-docs master governance pointer — routes Cursor agents to AGENTS.md and .agents/
+globs:
+alwaysApply: true
+---
+
+# motogp-api-docs — Cursor Governance Pointer
+
+All authoritative rules, legal guardrails, OpenAPI standards, and Git workflows live in `AGENTS.md` and `.agents/`.
+
+Before editing any file or running git commands, you MUST:
+1. Read and follow `AGENTS.md` in full.
+2. Read `.agents/journal/LATEST.md` to check recent agent modifications and active API drift notes.
+3. Follow `.agents/rules/commits-and-git.md` (simplified trunk-based flow: branch from `main`, merge `--no-ff` into `main` after validation, never `git push` without explicit user permission, Conventional Commits + `Journal-Ref`).
+4. Follow `.agents/rules/docs-and-openapi.md` (verify live behavior politely, synthetic/anonymized examples only, keep OpenAPI + Markdown + `scripts/check_api.py` synchronized, validate YAML/JSON/Python before every commit).
+5. Log every modification in `.agents/journal/YYYY-MM.md` and update `.agents/journal/LATEST.md` before committing.
+
+Do not duplicate rules in `.cursor/rules/`; keep `AGENTS.md` and `.agents/` as the single source of truth.

@@ -1,0 +1,51 @@
+name: Validate Specs & Examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: OpenAPI YAML, JSON Examples & Python Script
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML for OpenAPI syntax check
+        run: pip install --quiet pyyaml
+
+      - name: Validate Python syntax
+        run: python3 -m py_compile scripts/check_api.py
+
+      - name: Validate OpenAPI 3.1 YAML files
+        run: |
+          python3 -c "
+          import yaml
+          for path in ['openapi/motogp-v1.yaml', 'openapi/motogp-v2.yaml']:
+              doc = yaml.safe_load(open(path, encoding='utf-8'))
+              assert doc.get('openapi', '').startswith('3.1'), f'Invalid openapi version in {path}'
+              assert doc.get('paths'), f'Empty paths in {path}'
+              print(f'OK: {path} ({len(doc[\"paths\"])} paths)')
+          "
+
+      - name: Validate synthetic JSON examples
+        run: |
+          python3 -c "
+          import glob, json
+          files = sorted(glob.glob('examples/**/*.json', recursive=True))
+          assert files, 'No JSON examples found'
+          for path in files:
+              json.load(open(path, encoding='utf-8'))
+          print(f'OK: {len(files)} JSON examples parsed cleanly')
+          "

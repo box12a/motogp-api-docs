@@ -1,0 +1,26 @@
+name: Live API Drift Check
+
+on:
+  schedule:
+    # Run politely once per week (Mondays at 08:00 UTC)
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift-check:
+    name: Polite MotoGP Pulselive API v1/v2 Drift Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run polite drift-check script
+        run: python3 scripts/check_api.py
