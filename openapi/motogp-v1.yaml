@@ -365,6 +365,11 @@ paths:
       tags: [Broadcast]
       operationId: listBroadcastCategories
       summary: List Broadcast API categories (distinct UUIDs from Results API)
+      description: >
+        Returns Broadcast category UUIDs for a given `seasonYear` (including historical classes
+        such as `500cc`, `350cc`, `250cc`, `125cc`, `80cc`, `50cc`). Note that `500cc` (1949–2001)
+        emits `legacy_id: -1` on Broadcast APIs (`5a2a0bae-2060-475e-867d-3b6a34dbe370`) versus
+        `legacy_id: 3` on Results APIs.
       parameters:
         - name: seasonYear
           in: query
@@ -521,6 +526,12 @@ paths:
       tags: [Broadcast]
       operationId: listTeams
       summary: List teams and rider lineups for a Broadcast category UUID and season year
+      description: >
+        Accepts any Broadcast category UUID from `GET /motogp/v1/categories?seasonYear=...`
+        (e.g. MotoGP `737ab122-76e1-4081-bedb-334caaa18c70`, 500cc `5a2a0bae-2060-475e-867d-3b6a34dbe370`,
+        Moto2 `ea854a67-73a4-4a28-ac77-d67b3b2a530a`, Moto3 `1ab203aa-e292-4842-8bed-971911357af1`,
+        MotoE `cf196668-f900-4116-af79-810b91828a37`, 250cc `f4c00279-2ae2-42fa-8bce-01c5eaedf392`,
+        125cc `578be24b-3cd6-498f-9ed8-f0817be88467`).
       parameters:
         - name: categoryUuid
           in: query
@@ -1083,6 +1094,10 @@ components:
           type: string
         legacy_id:
           type: [integer, "null"]
+          description: >
+            Numeric class identifier (`1`=Moto3, `2`=Moto2, `3`=MotoGP/500cc Results, `5`=250cc,
+            `7`=80cc, `8`=50cc, `9`=350cc, `10`=125cc, `19`=MotoE). Note: Broadcast endpoints
+            (`/v1/categories`, `/v1/teams`, `/v1/riders/{uuid}` career steps) emit `-1` for `500cc`.
 
     ConstructorRef:
       type: object

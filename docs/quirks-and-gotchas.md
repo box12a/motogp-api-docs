@@ -4,7 +4,7 @@ Because `api.pulselive.motogp.com` (and its mirror `api.motogp.pulselive.com`) a
 
 ---
 
-## 1. Distinct Category UUIDs Across APIs
+## 1. Distinct Category UUIDs Across APIs & Historical `500cc` `legacy_id = -1` Quirk
 
 The same championship class (`MotoGP`) has **three different UUIDs** depending on which API family you query:
 
@@ -14,7 +14,25 @@ The same championship class (`MotoGP`) has **three different UUIDs** depending o
 | **Broadcast `/v1/teams`, `/v1/categories`, `/v1/content/riders/photos`** | `737ab122-76e1-4081-bedb-334caaa18c70` | `"MotoGP"` | `legacy_id = 3` |
 | **Broadcast `/v1/events` (`event_categories`)** | `93888447-8746-4161-882c-e08a1d48447e` | `"MGP"` | `category_timing_id = 3` |
 
-**Rule**: Never assume category UUID equality across families. Always bridge via the numeric ID (**`3` = MotoGP, `2` = Moto2, `1` = Moto3, `19` = MotoE**).
+### Complete Verified Category Registry (1949–Present, Live-Verified)
+
+| Class | Era | Results API UUID | Results `legacy_id` | Broadcast `/v1/categories` & `/v1/teams` UUID | Broadcast `legacy_id` |
+| :--- | :--- | :--- | :---: | :--- | :---: |
+| **MotoGP™** | 2002–present | `e8c110ad-64aa-4e8e-8a86-f2f152f6a942` | `3` | `737ab122-76e1-4081-bedb-334caaa18c70` | `3` |
+| **500cc** | 1949–2001 | `e8c110ad-64aa-4e8e-8a86-f2f152f6a942` *(shared with MotoGP™)* | `3` | `5a2a0bae-2060-475e-867d-3b6a34dbe370` *(distinct UUID)* | **`-1`** |
+| **Moto2™** | 2010–present | `549640b8-fd9c-4245-acfd-60e4bc38b25c` | `2` | `ea854a67-73a4-4a28-ac77-d67b3b2a530a` | `2` |
+| **Moto3™** | 2012–present | `954f7e65-2ef2-4423-b949-4961cc603e45` | `1` | `1ab203aa-e292-4842-8bed-971911357af1` | `1` |
+| **MotoE™** | 2019–2025 | `3bda82ba-0445-440c-9375-cd48d777bd95` | `19` | `cf196668-f900-4116-af79-810b91828a37` | `19` |
+| **250cc** | 1949–2009 | `008a50a7-e302-44ba-b468-7e9999324c64` | `5` | `f4c00279-2ae2-42fa-8bce-01c5eaedf392` | `5` |
+| **125cc** | 1949–2011 | `2391edcb-13be-4389-8627-5a5c3f967e85` | `10` | `578be24b-3cd6-498f-9ed8-f0817be88467` | `10` |
+| **350cc** | 1949–1982 | `211afccf-202f-4643-beb2-471646cfd0d3` | `9` | `4efdd330-2aff-4c2a-b09d-a8e69bad2eac` | `9` |
+| **80cc** | 1984–1989 | `9169fbb9-6ca5-402a-8388-788a9288c560` | `7` | `82fc5f34-6977-4401-9be2-b8082347ea3b` | `7` |
+| **50cc** | 1962–1983 | `7f223edb-86d6-462d-a3fa-8efbf0f2fc51` | `8` | `03544c0c-1764-4156-9106-3969ee7b56b2` | `8` |
+
+**Rules**:
+- Never assume category UUID equality across families.
+- For all modern and historical classes **except `500cc`**, bridge via numeric `legacy_id` (`1` = Moto3, `2` = Moto2, `3` = MotoGP, `5` = 250cc, `7` = 80cc, `8` = 50cc, `9` = 350cc, `10` = 125cc, `19` = MotoE).
+- **`500cc` special case (1949–2001)**: On the Results API, `500cc` shares both the UUID and `legacy_id = 3` with MotoGP™. On the Broadcast API (`/v1/categories`, `/v1/teams`, and `career[].category` inside `/v1/riders/{uuid}`), `500cc` uses its own UUID (`5a2a0bae-2060-475e-867d-3b6a34dbe370`) and emits **`legacy_id = -1`**. Clients bridging pre-2002 seasons must special-case `500cc` by season year (`<= 2001`) or category name instead of matching `legacy_id == 3` blindly.
 
 ---
 
