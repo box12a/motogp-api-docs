@@ -8,8 +8,30 @@
 - **`/motogp/v1/results/standings` Retired (`410 Gone`)**: Returns `{"error":"deprecated","message":"Use /motogp/v2/results/world-standings"}` across all seasons.
 - **`/motogp/v1/results/event/{id}/entry` Blocked (`424 Failed Dependency`)**: Returns `WAF block detected.`; use `/motogp/v2/results/entries`.
 - **v1 Endpoints With v2 Replacements (Still `200 OK` on v1)**: `/v1/results/session/{id}/classification` → `/v2/results/classifications` and `/v1/results/standings/bmwaward` → `/v2/results/bmw-award`. Watch `scripts/check_api.py` for future `410 Gone` cutovers.
-- **Singular vs Plural & Type Quirks**: `GET /v1/results/sessions/{id}` is plural while `/v1/results/session/{id}/classification` is singular; `v2/results/entries` emits singular `rider_api_uuid` and integer `replacement` (replaced rider racing number); MotoE `legacy_id = 19` (not `5`); `sportsdata-gateway` leaderboards split across `/riders/pulse/{podiums,poles,fastest-laps,sprint-wins}` vs `/riders/pulse/statistics/{gp-wins,world-champions}`.
+- **Singular vs Plural & Type Quirks**: `GET /v1/results/sessions/{id}` is plural while `/v1/results/session/{id}/classification` is singular; `v2/results/entries` emits singular `rider_api_uuid` and integer `replacement` (replaced rider racing number); `legacy_id` values: `1`=Moto3, `2`=Moto2, `3`=MotoGP, `5`=250cc, `7`=80cc, `8`=50cc, `9`=350cc, `10`=125cc, `19`=MotoE — while `500cc` emits `legacy_id = 3` on Results vs `-1` (and distinct UUID `5a2a0bae-2060-475e-867d-3b6a34dbe370`) on Broadcast APIs; `sportsdata-gateway` leaderboards split across `/riders/pulse/{podiums,poles,fastest-laps,sprint-wins}` vs `/riders/pulse/statistics/{gp-wins,world-champions}`.
 - **Silent No-Op Parameters**: `GET /v1/riders` ignores query params and `Accept-Language`; `v2/results/world-standings` accepts `independent*` types (`independent-rider`, `best-independent-rider`, `independent-team`, `best-independent-team`) and `session` without currently changing the output.
+
+---
+
+## [2026-12#004] Document full 10-class category UUID registry and 500cc Broadcast legacy_id = -1 quirk
+
+- **Timestamp (UTC)**: 2026-12-12T19:03:00Z
+- **Agent**: `Antigravity`
+- **Branch**: `docs/historical-category-uuids-and-500cc-quirk`
+- **Scope**: `docs`
+- **Commit**: Linked via `Journal-Ref: 2026-12#004`
+
+### Summary
+Added the live-verified 10-class category registry (Results & Broadcast `/v1/categories` / `/v1/teams` UUIDs and `legacy_id`s from 1949–present, confirming `5`=250cc, `10`=125cc, `19`=MotoE, `9`=350cc, `8`=50cc, `7`=80cc) and documented the `500cc` Broadcast `legacy_id = -1` quirk in `docs/quirks-and-gotchas.md`, `docs/v1-endpoints.md`, and `openapi/motogp-v1.yaml`.
+
+### Files Changed
+- `[MOD]` `docs/quirks-and-gotchas.md`, `docs/v1-endpoints.md`, `openapi/motogp-v1.yaml`, `.agents/journal/{2026-12.md,LATEST.md}`
+
+### Verification
+- `py_compile`, OpenAPI YAML parse, 16 JSON examples parse, 24 polite live GET probes -> PASS
+
+### Known Issues & Follow-ups
+- None.
 
 ---
 
